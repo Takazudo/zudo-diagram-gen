@@ -242,7 +242,7 @@ function scaffold({ id, nameSlug, title, engine }) {
       private: true,
       type: 'module',
       packageManager: 'pnpm@10.30.3',
-      engines: { node: '>=22 <25' },
+      engines: { node: '>=24' },
       scripts: {
         dev: 'zudo-diagram-gen dev .',
         build: 'zudo-diagram-gen build .',
@@ -252,10 +252,10 @@ function scaffold({ id, nameSlug, title, engine }) {
       },
       dependencies: {
         [ENGINE_PACKAGE]: engine,
-        '@takazudo/zfb': '4.5.0',
-        '@takazudo/zfb-runtime': '4.5.0',
+        '@takazudo/zfb': '10.0.1',
+        '@takazudo/zfb-runtime': '10.0.1',
       },
-      devDependencies: { typescript: '6.0.3', '@types/node': '22.19.7' },
+      devDependencies: { typescript: '6.0.3', '@types/node': '26.6.12' },
     }),
     'pnpm-workspace.yaml':
       "packages:\n  - '.'\nonlyBuiltDependencies:\n  - '@takazudo/zfb'\n  - esbuild\n",

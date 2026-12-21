@@ -78,7 +78,8 @@ export async function checkSectionSidebars(browser, origin) {
       await drawer.waitFor();
       await assertSection(drawer, category);
       // Focusing the already highest branch cannot expose unrelated sections.
-      await drawer.locator('[data-sidebar-focus]').first().click();
+      const focus = drawer.locator('[data-sidebar-focus]').first();
+      if (await focus.isEnabled()) await focus.click();
       await assertSection(drawer, category);
       if (category === 'getting-started') {
         await page.screenshot({ path: 'test-output/docs-ia-section-sidebar-mobile.png' });

@@ -1,0 +1,11 @@
+---
+title: ZFB 10 and zudo-doc 19 maintenance
+description: Update the documentation framework and new diagram hosts together while preserving older supported consumers.
+sidebar_position: 1
+---
+
+The documentation site now pins ZFB SDK/runtime/md-wasm 10.0.1 and zudo-doc 19.1.1. The host doc route uses the current `createChromeLoader` and `getStaticProps` contract. Node.js 26.15.1 is the verified runtime, matching zudo-doc 19's engine requirement. mdx-formatter moves to 1.3.2. Compatible pnpm overrides lift hono, vite, cross-spawn, ws and semver to patched releases inside their parent ranges. glob moves to 14.0.9 so mdx-formatter's formatter CLI can resolve a patched glob/minimatch pair.
+
+New diagram hosts also pin ZFB SDK/runtime 10.0.1. The engine keeps ZFB 2, 3 and 4 compatibility and adds ZFB 10. TypeScript stays 6.0.3 because the current typescript-eslint line does not accept TypeScript 7. Playwright stays 1.63.0 to match the engine's exact optional peer.
+
+This maintenance does not publish npm packages or establish native ChatGPT or macOS acceptance.
