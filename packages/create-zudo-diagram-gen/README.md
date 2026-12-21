@@ -2,7 +2,7 @@
 
 Initialize a small local zfb app for comparing and refining SVG diagram candidates. The generated project stores the brief, session metadata, rounds, and SVG files. Its installed `@takazudo/zudo-diagram-gen` engine owns the review interface. The engine archive includes a core skill file and references, but you must explicitly load them or verify project-local host discovery; the initializer installs no personal skill.
 
-Requires Node.js 22–24 and pnpm. Package version `0.1.0` is a development handoff; this repository does not claim it has been published.
+New generated hosts pin ZFB 10.0.1 and need Node.js 24 or later. Pack and run this initializer from the source checkout with Node.js 26.15.1 and pnpm 10.30.3. Package version `0.1.0` is a development handoff; this repository does not claim it has been published.
 
 ## Run from this source checkout
 
@@ -43,7 +43,7 @@ Use `--` before a destination that begins with a dash. Paths and titles can cont
 
 The initial `rounds/r01/round.json` contains no candidates. This is a valid empty gallery, ready for an agent to populate after writing the brief. `AGENTS.md` documents the candidate format and review workflow; `CLAUDE.md` points to those instructions.
 
-`zfb.config.ts` uses the normal `defineConfig` entrypoint. The engine generates `pages/index.tsx` for the viewer when its development/build command runs; do not edit that generated page. New hosts pin `@takazudo/zfb` and `@takazudo/zfb-runtime` to `4.5.0`, pin TypeScript `6.0.3`, and configure the zudo-react JSX import source in `tsconfig.json`. They do not need Preact, preact-render-to-string, or a direct Hono dependency; Hono is owned by zfb-runtime. Existing ZFB 2/3 sessions retain their compatible dependencies; the engine also retains ZFB 4.3.0 support. The root showcase uses zudo-doc 6.2.0 and ZFB 4.5.0. The generated `pnpm-workspace.yaml` makes a session independent of a surrounding workspace.
+`zfb.config.ts` uses the normal `defineConfig` entrypoint. The engine generates `pages/index.tsx` for the viewer when its development/build command runs; do not edit that generated page. New hosts pin `@takazudo/zfb` and `@takazudo/zfb-runtime` to `10.0.1`, pin TypeScript `6.0.3`, and configure the zudo-react JSX import source in `tsconfig.json`. They do not need Preact, preact-render-to-string, or a direct Hono dependency; Hono is owned by zfb-runtime. Existing ZFB 2/3 sessions retain their compatible dependencies; the engine also retains ZFB 4.3.0 and 4.5.0 support. The root showcase uses zudo-doc 19.1.1 and ZFB 10.0.1. The generated `pnpm-workspace.yaml` makes a session independent of a surrounding workspace.
 
 | Command                                                                     | Purpose                                                                           |
 | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |

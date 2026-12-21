@@ -8,7 +8,7 @@ Use these checks when contributing to the app, docs, examples, or packages. [AGE
 
 ## Automated repository checks
 
-Use Node.js 22–24 and pnpm 10.30.3. From the repository root:
+Use Node.js 26.15.1 and pnpm 10.30.3. From the repository root:
 
 ```bash
 pnpm install --frozen-lockfile
@@ -18,7 +18,7 @@ pnpm check:examples
 pnpm build
 ```
 
-`check` regenerates showcase data and type-checks the site. `test` exercises the engine, initializer, and project contracts. `check:examples` validates the example sessions. `build` prepares showcase data and builds the zfb site. CI runs these commands on pull requests and main with Node.js 24.13.0 and the pinned pnpm version.
+`check` regenerates showcase data and type-checks the site. `test` exercises the engine, initializer, and project contracts. `check:examples` validates the example sessions. `build` prepares showcase data and builds the zfb site. CI runs these commands on pull requests and main with Node.js 26.15.1 and the pinned pnpm version.
 
 When changing session loading, metadata, lineage, exports, or packaging, cover the relevant behavior and error path. Important boundaries include unique stable IDs, relative asset paths contained within a candidate directory, explicit theme assets, and a generated host resolving its installed engine.
 

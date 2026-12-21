@@ -12,7 +12,7 @@ export async function checkConsumerDev(directory) {
   const cli = require.resolve('@takazudo/zudo-diagram-gen').replace(/index\.mjs$/, 'cli.mjs');
   const child = spawn(
     process.execPath,
-    [cli, 'dev', root, '--host', '127.0.0.1', '--port', '4818'],
+    [cli, 'dev', root, '--host', '127.0.0.1', '--port', '4828'],
     { cwd: root },
   );
   let logs = '';
@@ -30,7 +30,7 @@ export async function checkConsumerDev(directory) {
   }
   async function servedData() {
     try {
-      const response = await fetch('http://127.0.0.1:4818/');
+      const response = await fetch('http://127.0.0.1:4828/');
       const text = await response.text();
       const json = text.match(
         /<script id="diagram-data" type="application\/json">(.*?)<\/script>/s,
@@ -66,7 +66,7 @@ export async function checkConsumerDev(directory) {
     const page = await browser.newPage();
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto('http://127.0.0.1:4818/');
+    await page.goto('http://127.0.0.1:4828/');
     await page.locator('.dg-card').first().waitFor();
     assert.equal(await page.locator('.dg-card').count(), 10);
     assert.deepEqual(errors, []);

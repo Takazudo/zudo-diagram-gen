@@ -64,7 +64,7 @@ try {
         document: document.documentElement.dataset.theme,
         workbench: document.querySelector('.dg-app')?.dataset.uiTheme,
         appearance: [
-          ...document.querySelectorAll('[data-zd-theme-menu] button[aria-haspopup="menu"]'),
+          ...document.querySelectorAll('[data-zd-theme-menu] button[aria-haspopup="dialog"]'),
         ].map((element) => element.getAttribute('aria-label')),
       }));
       throw new Error(`Expected ${expected} host theme: ${JSON.stringify(state)}`, {
@@ -196,20 +196,22 @@ try {
   );
   console.log('PASS embedded review and persistence');
   const appearanceToggle = page
-    .locator('[data-zd-theme-menu] button[aria-haspopup="menu"]:visible')
+    .locator('[data-zd-theme-menu] button[aria-haspopup="dialog"]:visible')
     .first();
   await appearanceToggle.click();
-  await page.getByRole('menuitemradio', { name: 'Dark' }).click();
+  const appearance = page.getByRole('dialog', { name: 'Appearance' });
+  await appearance.waitFor();
+  await appearance.getByRole('radio', { name: 'Dark' }).click();
   await expectHostTheme('dark');
-  await appearanceToggle.click();
-  await page.getByRole('menuitemradio', { name: 'Light' }).click();
+  await appearance.getByRole('radio', { name: 'Light' }).click();
   await expectHostTheme('light');
-  await appearanceToggle.click();
-  await page.getByRole('menuitemradio', { name: 'System' }).click();
+  await appearance.getByRole('radio', { name: 'System' }).click();
   await page.emulateMedia({ colorScheme: 'dark' });
   await expectHostTheme('dark');
   await page.emulateMedia({ colorScheme: 'light' });
   await expectHostTheme('light');
+  await appearance.getByRole('button', { name: 'Close' }).click();
+  await appearance.waitFor({ state: 'hidden' });
   console.log('PASS light, dark, system and host app theme sync');
   await page.locator('[data-open-search]').click();
   await page.locator('[data-search-input]').fill('first diagram');
