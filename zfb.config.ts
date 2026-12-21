@@ -5,9 +5,22 @@ export default defineConfig(
   zudoDoc({
     siteName: 'zudo-diagram-gen',
     siteDescription: 'Create, compare, and refine SVG diagrams with an agent.',
+    siteUrl: 'https://zudo-diagram-gen.zudolab.dev',
     base: '/',
     port: 4488,
-    favicon: 'auto',
+    favicon: {
+      svg: '/favicon.svg',
+      ico: '/favicon.ico',
+      png32: '/favicon-32x32.png',
+      png16: '/favicon-16x16.png',
+    },
+    metaTags: {
+      description: true,
+      keywords: false,
+      ogImage: '/img/social-card.png',
+      ogSiteName: true,
+      twitterCard: 'summary_large_image',
+    },
     logo: '/img/logo.svg',
     mermaid: false,
     docHistory: false,
