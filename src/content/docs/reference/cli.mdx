@@ -4,22 +4,23 @@ description: Supported commands, versioned responses, errors and safe recovery f
 sidebar_position: 1
 ---
 
-Run the installed binary through `pnpm exec zudo-diagram-gen`. `--help` and `--version` show that engine's interface. In syntax blocks below, angle brackets are values supplied by you. [Local archive setup](/docs/getting-started/local-archives/) supplies the actual unpublished installation path. Agent slash arguments are explained separately under [Core skill](/docs/agent-workflow/core-and-wrapper/).
+Run the installed binary through `pnpm exec zudo-diagram-gen`. `--help` and `--version` show that engine's interface. In syntax blocks below, angle brackets are values supplied by you. [Installation](/docs/getting-started/local-archives/) covers npm and local archives. Agent slash arguments are explained separately under [Core skill](/docs/agent-workflow/core-and-wrapper/).
 
 ## Initializer
 
 ```text
+npm create zudo-diagram-gen@latest <destination> -- [options]
 node packages/create-zudo-diagram-gen/bin/create-zudo-diagram-gen.mjs <destination> [options]
 create-zudo-diagram-gen <destination> [options]
 ```
 
-The first form runs from source; the second requires a locally installed initializer archive or an independently verified registry release.
+The first form runs the npm release; npm needs the `--` before options. The second runs from a source checkout, and the third from an installed initializer.
 
 | Argument / option | Behavior |
 | --- | --- |
 | `[destination]` | New/empty caller directory; default `diagram-session`. Existing nonempty or symlink destinations reject. |
 | `--name <title>` | Display title; derives a safe package slug and a unique persisted ID. |
-| `--engine-package <spec>` | Engine spec or existing absolute `.tgz`/`.tar.gz`; relative local archives reject. Use local archives while unpublished. |
+| `--engine-package <spec>` | Engine spec or existing absolute `.tgz`/`.tar.gz`; relative local archives reject. Defaults to the npm version matching the initializer. |
 | `--project` | One host with `project.json` and starter `sessions/diagram`. |
 | `--install` | Opt-in dependency installation. Failure retains resumable files. |
 | `--yes`, `-y` | Noninteractive compatibility option; defaults already deterministic. |

@@ -10,16 +10,18 @@ For the skills-only ChatGPT plugin, use [Download the ChatGPT plugin](src/conten
 
 ## Local engine setup
 
-The engine and initializer are prepared for their first npm release, `0.1.0`; until `npm view create-zudo-diagram-gen version` shows it, use local archives. Use Node.js 26.15.1 and pnpm 10.30.3 from `mise.toml`. From a source checkout:
+The engine and initializer are published on npm. With Node.js 24 or later and pnpm:
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm pack:local
+npm create zudo-diagram-gen@latest diagram-session
+cd diagram-session
+pnpm install
+pnpm check
 ```
 
-Use the printed absolute engine archive path. [Local archive setup](src/content/docs/getting-started/local-archives.mdx) gives the complete tested command sequence to create a new external consumer, install dependencies, and resolve/copy the packaged skill into an explicitly chosen project-local directory. The initializer never installs a personal skill or initializes Git. Keep the archive available for reinstalls. CLI/manual use works without a skill-capable host.
+[Installation](src/content/docs/getting-started/local-archives.mdx) also covers copying the packaged skill into a project-local directory and using local archives to try unreleased source. The initializer never installs a personal skill or initializes Git. CLI/manual use works without a skill-capable host.
 
-The archive includes `skills/diagram-gen/SKILL.md` and commands/authoring/scenario references. Availability is not personal installation or native automatic discovery. After the optional project-local copy, explicitly ask your agent:
+The engine package includes `skills/diagram-gen/SKILL.md` and commands/authoring/scenario references. Availability is not personal installation or native automatic discovery. After the optional project-local copy, explicitly ask your agent:
 
 ```text
 Read .claude/skills/diagram-gen/SKILL.md and its relative references.
