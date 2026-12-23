@@ -46,10 +46,17 @@ jobs:
         shell: bash
         run: |
           pnpm pack:local
+          version="$(node -p 'require("./packages/diagram-gen/package.json").version')"
+          ENGINE_TGZ="$GITHUB_WORKSPACE/artifacts/takazudo-zudo-diagram-gen-$version.tgz"
+          INITIALIZER_TGZ="$GITHUB_WORKSPACE/artifacts/create-zudo-diagram-gen-$version.tgz"
+          {
+            echo "ENGINE_TGZ=$ENGINE_TGZ"
+            echo "INITIALIZER_TGZ=$INITIALIZER_TGZ"
+          } >> "$GITHUB_ENV"
           consumer="$RUNNER_TEMP/zudo-diagram-consumer"
-          npm exec --yes --package "$GITHUB_WORKSPACE/artifacts/create-zudo-diagram-gen-0.1.0.tgz" -- \
+          npm exec --yes --package "$INITIALIZER_TGZ" -- \
             create-zudo-diagram-gen "$consumer" --name 'CI consumer' \
-            --engine-package "$GITHUB_WORKSPACE/artifacts/takazudo-zudo-diagram-gen-0.1.0.tgz" --yes
+            --engine-package "$ENGINE_TGZ" --yes
           cd "$consumer"
           pnpm install --strict-peer-dependencies
           pnpm check
@@ -76,7 +83,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          export ENGINE_TGZ="$GITHUB_WORKSPACE/artifacts/takazudo-zudo-diagram-gen-0.1.0.tgz"
           export PROJECT_REVIEW_OUT="$RUNNER_TEMP/zudo-diagram-project-review"
           bash scripts/check-project-review-packed.sh | tee test-output/p07-packed.log
       - name: Check built preview routes
@@ -103,7 +109,7 @@ jobs:
           pnpm check:browser
           pnpm check:site-browser
           node scripts/check-offline-file.mjs
-          node scripts/check-capture-consumer.mjs "$GITHUB_WORKSPACE/artifacts/takazudo-zudo-diagram-gen-0.1.0.tgz"
+          node scripts/check-capture-consumer.mjs "$ENGINE_TGZ"
       - name: Check packed ZFB 2, 3 and 4 consumers in Chromium
         run: node scripts/check-zfb-consumers.mjs
       - name: Check P07 packed preview and detached HTML in Chromium
@@ -139,8 +145,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          export ENGINE_TGZ="$GITHUB_WORKSPACE/artifacts/takazudo-zudo-diagram-gen-0.1.0.tgz"
-          export INITIALIZER_TGZ="$GITHUB_WORKSPACE/artifacts/create-zudo-diagram-gen-0.1.0.tgz"
           export INTEGRATED_TRIAL_OUT="$RUNNER_TEMP/zudo-diagram-integrated-trial"
           bash scripts/check-integrated-trial-packed.sh | tee test-output/p11-packed.log
       - name: Check actual P11 review, watcher and detached files in Chromium

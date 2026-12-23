@@ -6,6 +6,8 @@ import { nextVersion, parseVersion } from './plugin-release.mjs';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const repo = 'Takazudo/zudo-diagram-gen';
 const manifestPath = 'plugins/zudo-diagram-gen/plugin.json';
+// npm releases of the engine and initializer share this repository's tags and releases.
+const isNpmTag = (tag) => /^npm-v\d+\.\d+\.\d+$/.test(tag);
 
 function run(command, args, directory = root) {
   const result = spawnSync(command, args, {
@@ -30,7 +32,8 @@ export function selectRelease({ current, tags, releases, prs }, requested) {
     throw new Error('Release PR must originate in this repository and target main');
   const prVersion = pr?.head.ref.slice('release/plugin-v'.length);
   if (prVersion) parseVersion(prVersion);
-  const tagged = Object.keys(tags).map((tag) => {
+  const pluginTags = Object.keys(tags).filter((tag) => !isNpmTag(tag));
+  const tagged = pluginTags.map((tag) => {
     if (!/^v\d+\.\d+\.\d+$/.test(tag)) throw new Error(`Unrelated tag: ${tag}`);
     parseVersion(tag.slice(1));
     return tag.slice(1);
@@ -61,7 +64,7 @@ export function selectRelease({ current, tags, releases, prs }, requested) {
   if (!tags[tag] && compare(version, current) < 0)
     throw new Error('Release would downgrade manifest');
   const newerPublished = releases.some((item) => {
-    if (item.draft) return false;
+    if (item.draft || isNpmTag(item.tag_name)) return false;
     if (!/^v\d+\.\d+\.\d+$/.test(item.tag_name))
       throw new Error('Published release has an unsupported version tag');
     return compare(item.tag_name.slice(1), version) > 0;
@@ -107,6 +110,7 @@ export function planRelease(requested, options = {}) {
   for (const [ref, object] of Object.entries(refs)) {
     if (!ref.startsWith('refs/tags/') || ref.endsWith('^{}')) continue;
     const tag = ref.slice('refs/tags/'.length);
+    if (isNpmTag(tag)) continue;
     const commit = refs[`${ref}^{}`];
     if (!commit) throw new Error(`Remote tag must be annotated: ${tag}`);
     tags[tag] = { object, commit };

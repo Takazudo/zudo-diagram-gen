@@ -6,8 +6,9 @@ import { runCaptureCommand } from './capture-command.mjs';
 import { runDataCommand } from './commands.mjs';
 import { runHtmlExportCommand } from './html-export-command.mjs';
 import { runZfb } from './runner.mjs';
+import { VERSION } from './scaffold.mjs';
 
-const help = `zudo-diagram-gen 0.1.0
+const help = `zudo-diagram-gen ${VERSION}
 
   new --out <new-directory> --brief <file> [--project] [--install] [--json]
   inspect|resume <session-or-project> [--review <file>] [--json]
@@ -34,7 +35,7 @@ try {
     /* Explicit immutable style operations. */
   } else if (await runCaptureCommand(args)) {
     /* Capture owns its versioned diagnostics. */
-  } else if (args[0] === '--version') console.log('0.1.0');
+  } else if (args[0] === '--version') console.log(VERSION);
   else if (['dev', 'build', 'preview'].includes(args[0])) {
     const parsed = parseOptions(args.slice(1), {
       host: { type: 'string' },

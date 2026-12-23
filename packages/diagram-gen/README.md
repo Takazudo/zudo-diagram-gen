@@ -4,9 +4,18 @@ A package-owned local SVG review system. Agents author saved candidate files; pe
 
 ## Availability and first task
 
-Version 0.1.0 is available through local source archives; this package does not establish registry publication. The engine runtime supports Node 22 or later. New ZFB 10 hosts need Node 24 or later. Pack from the source repository with Node.js 26.15.1 and pnpm 10.30.3, create a new caller destination with the source/locally installed initializer and the absolute engine archive, then install in that host. Keep the archive at the recorded path for reinstalls. No personal skill/Git installation occurs.
+Create a review workspace with the initializer, which installs this engine as a dependency:
 
-The archive includes `skills/diagram-gen/SKILL.md` and `references/commands.md`, `authoring.md`, `scenarios.md`. Resolve the installed SKILL.md with `require.resolve('@takazudo/zudo-diagram-gen/skills/diagram-gen/SKILL.md')`; explicitly ask the agent to read it and relative references. Optionally copy the complete directory into a new explicitly chosen project-local host skill directory and verify that host's discovery. Inclusion alone proves neither personal installation nor native automatic discovery. Manual commands remain available.
+```bash
+npm create zudo-diagram-gen@latest diagram-review
+cd diagram-review
+pnpm install
+pnpm dev
+```
+
+The engine runtime supports Node 22 or later. New ZFB 10 hosts need Node 24 or later. To try unreleased changes, pack the engine from the source repository with Node.js 26.15.1 and pnpm 10.30.3 and pass its absolute archive path as `--engine-package`; keep that archive at the recorded path for reinstalls. No personal skill/Git installation occurs.
+
+The package includes `skills/diagram-gen/SKILL.md` and `references/commands.md`, `authoring.md`, `scenarios.md`. Resolve the installed SKILL.md with `require.resolve('@takazudo/zudo-diagram-gen/skills/diagram-gen/SKILL.md')`; explicitly ask the agent to read it and relative references. Optionally copy the complete directory into a new explicitly chosen project-local host skill directory and verify that host's discovery. Inclusion alone proves neither personal installation nor native automatic discovery. Manual commands remain available.
 
 Ask for one diagram or a bounded exploration: explain a public review workflow at 360 × 200 CSS pixels, preserve its facts/labels, present saved IDs and inspect images at actual placement. The skill grounds an Intent/Must show/May drop/References/Lock/Target/Language and fonts brief. Authors create artwork outside the CLI; it never calls a model. Personal /my-diagram-gen path policy remains external.
 
@@ -50,7 +59,7 @@ Offline HTML embeds content/assets/UI, not browser notes or future source edits.
 
 ## Placement and optional capture
 
-Session target is authoritative CSS pixels; contain preserves aspect ratio within exact frame/slot. Descriptors may include local static PNG/JPEG/WebP and declared fonts, contained in explicit resource roots. Capture is an optional lazy consumer dependency. Explicit setup is pnpm add -D playwright@1.63.0 then pnpm exec playwright install chromium; install OS dependencies separately if needed. An existing browser executable may be supplied explicitly and its actual version is recorded; no automatic fallback/download/config change.
+Session target is authoritative CSS pixels; contain preserves aspect ratio within exact frame/slot. Descriptors may include local static PNG/JPEG/WebP and declared fonts, contained in explicit resource roots. Capture is an optional lazy consumer dependency. Explicit setup is pnpm add -D playwright@1.66.1 then pnpm exec playwright install chromium; install OS dependencies separately if needed. An existing browser executable may be supplied explicitly and its actual version is recorded; no automatic fallback/download/config change.
 
 Sidecars record actual SVG/PNG/fingerprint/style/placement hashes, theme/crop/DPR/dimensions/browser/OS/fonts and inspected:false. Readiness checks do not establish glyph coverage or artwork semantics. Open actual PNGs and write separate evaluator notes; successful check/capture is neither image inspection nor user approval. Preserve outputs and report missing prerequisites honestly.
 
@@ -60,4 +69,4 @@ The typed root exports session/project loading/validation, context/hashing/mater
 
 Browser mountDiagramApp and mountProjectApp are exported through client/mount with disposal functions; import client/app.css and dispose on island cleanup. Embedded mode follows host UI theme while artwork theme remains separate. The root documentation site embeds through zudo-doc chrome bindings; consumers do not copy its implementation. Generated pages select zudo-react on ZFB 3/4 or compatible ZFB 2 Preact. Use installed public imports in verification; a source shortcut hides packaging defects.
 
-Generated hosts pin ZFB SDK/runtime 10.0.1 and TypeScript 6.0.3 and use the default esbuild backend. The engine supports ZFB `^2.21.1 || ^3.2.0 || ^4.3.0 || ^10.0.1`; ZFB 2 hosts retain their Preact dependencies and renderer. The root documentation host uses ZFB 10.0.1 / zudo-doc 19.1.1 with zudo-react and zudo-wind. The public client/app.css export includes a declaration for TypeScript side-effect import checking.
+Generated hosts pin ZFB SDK/runtime 10.1.0 and TypeScript 6.0.3 and use the default esbuild backend. The engine supports ZFB `^2.21.1 || ^3.2.0 || ^4.3.0 || ^10.0.1`; ZFB 2 hosts retain their Preact dependencies and renderer. The root documentation host uses ZFB 10.1.0 / zudo-doc 19.1.1 with zudo-react and zudo-wind. The public client/app.css export includes a declaration for TypeScript side-effect import checking.

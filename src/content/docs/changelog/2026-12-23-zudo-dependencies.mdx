@@ -1,0 +1,13 @@
+---
+title: ZFB 10.1 and capture browser maintenance
+description: Move the documentation site and new diagram hosts to ZFB 10.1, and optional capture to Playwright 1.66.1.
+sidebar_position: -20261223
+---
+
+The documentation site and new diagram hosts now pin ZFB SDK/runtime 10.1.0. The engine's supported ZFB range is unchanged, so existing ZFB 2, 3, 4 and 10.0 hosts keep working.
+
+Optional capture now expects Playwright 1.66.1. Projects that use capture should run `pnpm add -D playwright@1.66.1` and then `pnpm exec playwright install chromium`.
+
+The [placement and capture reference](/docs/reference/placement-capture/) now states that `placementHash` covers the whole placement descriptor. Editing or removing `context` therefore changes the hash. The behavior itself did not change.
+
+The engine and initializer are now prepared for a first npm release, with a manual release workflow. This maintenance does not itself publish them, and it does not change the plugin ZIP.

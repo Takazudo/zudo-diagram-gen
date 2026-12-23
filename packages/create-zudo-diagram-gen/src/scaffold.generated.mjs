@@ -253,8 +253,8 @@ function scaffold({ id, nameSlug, title, engine }) {
       },
       dependencies: {
         [ENGINE_PACKAGE]: engine,
-        '@takazudo/zfb': '10.0.1',
-        '@takazudo/zfb-runtime': '10.0.1',
+        '@takazudo/zfb': '10.1.0',
+        '@takazudo/zfb-runtime': '10.1.0',
       },
       devDependencies: { typescript: '6.0.3', '@types/node': '26.6.12' },
     }),
@@ -374,7 +374,7 @@ Keep the selected SVG and its IDs stable once reviewed. Add refinements in later
 
 ## Engine dependency
 
-The initializer pins the engine version unless --engine-package supplied another dependency. A local file: tarball dependency must remain at its recorded path until installation completes. For an unpublished handoff, keep that tarball available when reinstalling, or initialize again with its new absolute path. Once the package is published, change that dependency to a published version when you intentionally upgrade.
+The initializer pins the engine version unless --engine-package supplied another dependency. A local file: tarball dependency must remain at its recorded path until installation completes. Keep that tarball available when reinstalling, or initialize again with its new absolute path. Change the dependency to another published version when you intentionally upgrade.
 `;
 
 async function installDependencies(directory, output = 'inherit') {

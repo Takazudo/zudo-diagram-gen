@@ -10,7 +10,7 @@ For the skills-only ChatGPT plugin, use [Download the ChatGPT plugin](src/conten
 
 ## Local engine setup
 
-Engine and initializer are `0.1.0` local archives; registry publication is not established. Use Node.js 26.15.1 and pnpm 10.30.3 from `mise.toml`. From a source checkout:
+The engine and initializer are prepared for their first npm release, `0.1.0`; until `npm view create-zudo-diagram-gen version` shows it, use local archives. Use Node.js 26.15.1 and pnpm 10.30.3 from `mise.toml`. From a source checkout:
 
 ```bash
 pnpm install --frozen-lockfile
@@ -59,6 +59,6 @@ pnpm build
 
 Packaging/setup examples need fresh consumers outside source, using installed public exports. Viewer/review/capture changes need actual browser/image verification. Follow the active environment's heavy/browser guards. See [AGENTS.md](AGENTS.md), [current contract](IMPLEMENTATION-CONTRACT.md), [current handoff](docs/CODEX-HANDOFF.md) and [quality checks](src/content/docs/development/quality-and-handoff.mdx). Historical verification and dated changelog entries remain preserved; [P09 acceptance](docs/agent-first/rollout/P09-ACCEPTANCE.md) records bounded tone evidence.
 
-The root is one zudo-doc 19.1.1 site on ZFB 10.0.1 with zudo-react, zudo-wind and the embedded package workbench. Generated hosts pin ZFB SDK/runtime 10.0.1 and TypeScript 6.0.3, using the default esbuild backend. The engine retains ZFB 2/Preact and ZFB 3/4/10 zudo-react compatibility, including the ZFB 4.3.0 minimum. Package publication, personal wrappers, MCP/model services and automatic integration remain separate work. Native Mac/Safari/IME acceptance remains unrun under [issue #105](https://github.com/Takazudo/zudo-diagram-gen/issues/105).
+The root is one zudo-doc 19.1.1 site on ZFB 10.1.0 with zudo-react, zudo-wind and the embedded package workbench. Generated hosts pin ZFB SDK/runtime 10.1.0 and TypeScript 6.0.3, using the default esbuild backend. The engine retains ZFB 2/Preact and ZFB 3/4/10 zudo-react compatibility, including the ZFB 4.3.0 minimum. Package publication, personal wrappers, MCP/model services and automatic integration remain separate work. Native Mac/Safari/IME acceptance remains unrun under [issue #105](https://github.com/Takazudo/zudo-diagram-gen/issues/105).
 
 See [the 2026-10-14 maintenance record](docs/maintenance/2026-10-14.md) for dependency selection, verification boundaries and the production-hostname diagnosis.

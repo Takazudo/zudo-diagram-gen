@@ -1,0 +1,171 @@
+name: npm release
+
+# Publishes the engine and initializer through npm trusted publishing (OIDC); no npm token is stored.
+# npm binds each package to this exact file name, so renaming it breaks publishing (see RELEASE.md).
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish. Must equal both package versions.
+        required: true
+        type: string
+      dry_run:
+        description: Verify and pack only. Turn off to publish.
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify and pack
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.30.3
+          run_install: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+      - name: Check versions and release notes
+        env:
+          VERSION: ${{ inputs.version }}
+        run: node scripts/npm-release.mjs check "$VERSION"
+      - name: Require successful main CI for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          passed="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push&status=success" --jq .total_count)"
+          [ "$passed" -gt 0 ] || { echo "No successful main CI run for $GITHUB_SHA"; exit 1; }
+      - run: pnpm install --frozen-lockfile --strict-peer-dependencies
+      - run: pnpm pack:local
+      - name: Build a fresh consumer from the packed archives
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          consumer="$RUNNER_TEMP/npm-release-consumer"
+          npm exec --yes --package "$GITHUB_WORKSPACE/artifacts/create-zudo-diagram-gen-$VERSION.tgz" -- \
+            create-zudo-diagram-gen "$consumer" \
+            --engine-package "$GITHUB_WORKSPACE/artifacts/takazudo-zudo-diagram-gen-$VERSION.tgz" --yes
+          cd "$consumer"
+          pnpm install --strict-peer-dependencies
+          pnpm check
+          pnpm build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-release-${{ inputs.version }}
+          path: |
+            artifacts/takazudo-zudo-diagram-gen-${{ inputs.version }}.tgz
+            artifacts/create-zudo-diagram-gen-${{ inputs.version }}.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish to npm
+    needs: verify
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-release-${{ inputs.version }}
+          path: release-pack
+      # Only the verified tarballs are published; nothing is installed while the OIDC token is available.
+      - name: Publish the engine first, then the initializer that depends on it
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          publish() {
+            if npm view "$1@$VERSION" version >/dev/null 2>&1; then
+              echo "$1@$VERSION is already on npm, skipping"
+              return 0
+            fi
+            npm publish "./release-pack/$2-$VERSION.tgz" --access public
+          }
+          # The registry can take minutes to list a version after publish succeeds.
+          confirm() {
+            for _ in $(seq 90); do
+              [ "$(npm view "$1@$VERSION" version 2>/dev/null || true)" = "$VERSION" ] && return 0
+              sleep 10
+            done
+            echo "$1@$VERSION is not visible on npm"
+            return 1
+          }
+          publish @takazudo/zudo-diagram-gen takazudo-zudo-diagram-gen
+          confirm @takazudo/zudo-diagram-gen
+          publish create-zudo-diagram-gen create-zudo-diagram-gen
+          confirm create-zudo-diagram-gen
+
+  smoke:
+    name: Install from npm
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.30.3
+          run_install: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+      - env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          npm exec --yes --package "create-zudo-diagram-gen@$VERSION" -- create-zudo-diagram-gen consumer --yes
+          cd consumer
+          pnpm install --strict-peer-dependencies
+          pnpm check
+          pnpm build
+
+  github-release:
+    name: Tag and GitHub Release
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # --latest=false keeps releases/latest/download/zudo-diagram-gen.zip on the plugin release.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: npm-v${{ inputs.version }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists"
+            exit 0
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "npm packages ${TAG#npm-}" --notes-file "releases/$TAG.md" --latest=false

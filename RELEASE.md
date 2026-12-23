@@ -1,7 +1,36 @@
-# Plugin releases
+# Releases
 
-This project distributes a skills-only ChatGPT plugin ZIP through GitHub Releases.
-It does not publish npm packages as part of a plugin release.
+This repository has two independent releases:
+
+| Release | Version source | Tag | Skill |
+| --- | --- | --- | --- |
+| ChatGPT plugin ZIP | `plugins/zudo-diagram-gen/plugin.json` | `vX.Y.Z` | `/l-make-release` |
+| npm packages `@takazudo/zudo-diagram-gen` and `create-zudo-diagram-gen` | both package manifests, always equal | `npm-vX.Y.Z` | `/l-make-npm-release` |
+
+A plugin release never publishes npm packages, and an npm release never becomes
+GitHub's latest release, which serves the stable plugin download.
+
+## npm packages
+
+`.github/workflows/npm-release.yml` is the only publishing path. It is started by
+hand on `main`, defaults to a dry run, and requires successful `CI` for that commit.
+It packs both packages, builds a consumer from the archives, publishes the engine
+and then the initializer, installs both from npm, and creates the `npm-vX.Y.Z`
+GitHub Release from `releases/npm-vX.Y.Z.md`.
+
+Publishing uses npm trusted publishing, so no npm token exists in this repository.
+npm accepts a trusted publisher only for a package that already exists. Each new
+package therefore needs one manual placeholder publish, `0.0.0-bootstrap.0`, and
+then a trusted publisher with these values:
+
+- Owner and repository: `Takazudo/zudo-diagram-gen`
+- Workflow file: `npm-release.yml`
+- Environment: none
+- Permission: publish
+
+Renaming the workflow file breaks publishing until both settings are updated.
+
+# Plugin releases
 
 ## Maintainer command
 
@@ -10,8 +39,8 @@ In Claude Code, run `/l-make-release`. Optional arguments are `patch`, `minor`,
 The project-local skill lives at `.claude/skills/l-make-release/SKILL.md`.
 
 The version source is `plugins/zudo-diagram-gen/plugin.json`. A release uses one
-annotated `vX.Y.Z` tag and one GitHub Release. The private root and the two local
-engine/initializer archives have independent versions; do not bump them merely
+annotated `vX.Y.Z` tag and one GitHub Release. The private root and the two
+npm packages have independent versions; do not bump them merely
 to distribute the plugin. No prerelease syntax is supported by the current
 portable plugin validator.
 

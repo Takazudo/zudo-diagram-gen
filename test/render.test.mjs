@@ -115,7 +115,7 @@ test('runner selects the renderer and binary from the destination-installed zfb'
         join(installed, 'package.json'),
         JSON.stringify({
           name: '@takazudo/zfb',
-          version: { 2: '2.21.1', 3: '3.2.0', 4: '4.3.0', 10: '10.0.1' }[major],
+          version: { 2: '2.21.1', 3: '3.2.0', 4: '4.3.0', 10: '10.1.0' }[major],
           exports: { './package.json': './package.json' },
         }),
       );

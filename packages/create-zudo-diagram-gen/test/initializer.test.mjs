@@ -6,7 +6,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { test, onTestFinished } from 'vitest';
-import { createProject, parseArguments } from '../src/index.mjs';
+import { createProject, parseArguments, VERSION } from '../src/index.mjs';
 
 const execute = promisify(execFile);
 const cli = fileURLToPath(new URL('../bin/create-zudo-diagram-gen.mjs', import.meta.url));
@@ -33,9 +33,9 @@ test('creates an empty session with predictable defaults and package-owned page 
   assert.equal(result.directory, path.join(cwd, 'nested/diagram review'));
   assert.equal(pkg.name, 'note-history-help');
   assert.equal(pkg.private, true);
-  assert.equal(pkg.dependencies['@takazudo/zudo-diagram-gen'], '0.1.0');
-  assert.equal(pkg.dependencies['@takazudo/zfb'], '10.0.1');
-  assert.equal(pkg.dependencies['@takazudo/zfb-runtime'], '10.0.1');
+  assert.equal(pkg.dependencies['@takazudo/zudo-diagram-gen'], VERSION);
+  assert.equal(pkg.dependencies['@takazudo/zfb'], '10.1.0');
+  assert.equal(pkg.dependencies['@takazudo/zfb-runtime'], '10.1.0');
   assert.equal(pkg.dependencies.hono, undefined);
   assert.equal(pkg.dependencies.preact, undefined);
   assert.equal(pkg.dependencies['preact-render-to-string'], undefined);
