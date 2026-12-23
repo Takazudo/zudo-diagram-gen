@@ -13,7 +13,7 @@ Checking, tone reading and SVG export need no browser. Install capture capabilit
 {/* reader:capture-setup */}
 
 ```bash
-pnpm add -D playwright@1.63.0
+pnpm add -D playwright@1.66.1
 pnpm exec playwright install chromium
 ```
 
@@ -53,6 +53,6 @@ Both PNG and `<output>.json` refuse existing outputs unless `--force`. Force nev
 
 Readiness waits for declared local font availability, `document.fonts.ready` and all image decodes. Generic families remain generics; they do not identify an OS-selected face. Missing named fonts, decoded image budgets and context overflow/slot overlap fail. This does not verify Japanese glyph coverage, shaping, labels, arbitrary internal clipping or factual relationships inside an isolated SVG.
 
-The sidecar records session/candidate ID, legacy fingerprint, exact SVG hash, optional saved style hash, placement/reference image hashes, theme/crop/frame/slot/DPR/physical dimensions/viewport, actual browser/OS/declared fonts, PNG hash, time and **`inspected:false`**. `captureHash` excludes time. Changed artwork/style/placement/theme/DPR/font/browser evidence needs applicable re-evaluation.
+The sidecar records session/candidate ID, legacy fingerprint, exact SVG hash, optional saved style hash, placement/reference image hashes, theme/crop/frame/slot/DPR/physical dimensions/viewport, actual browser/OS/declared fonts, PNG hash, time and **`inspected:false`**. `placementHash` covers the whole normalized descriptor, including `context`, plus the reference image hashes, so editing or removing `context` changes it. `captureHash` excludes time. Changed artwork/style/placement/theme/DPR/font/browser evidence needs applicable re-evaluation.
 
 Open every proposed PNG with an actual image-viewing tool. Record a separate evaluator note naming image hash/fingerprint/theme/placement/environment and observed facts, labels, overlap, contrast, geometry, fonts and fit. Do not edit a capture sidecar to manufacture inspection. A screenshot result, font readiness or reviewer note is not user approval. Use controlled environments for pixel baselines; semantic/visual judgment determines quality. See [Tone context](/docs/authoring/tone-context/) and [Review transfer](/docs/gallery/reviewing/).
