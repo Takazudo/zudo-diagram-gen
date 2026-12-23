@@ -6,6 +6,8 @@ sidebar_position: -20261223
 
 The documentation site and new diagram hosts now pin ZFB SDK/runtime 10.1.0. The engine's supported ZFB range is unchanged, so existing ZFB 2, 3, 4 and 10.0 hosts keep working.
 
+The documentation site also moves to zudo-doc 19.2.0. Its mobile drawer shows the page tree on pages outside the header categories, heading anchors show keyboard focus, and the sidebar and table-of-contents handles stay above the footer.
+
 Optional capture now expects Playwright 1.66.1. Projects that use capture should run `pnpm add -D playwright@1.66.1` and then `pnpm exec playwright install chromium`.
 
 The [placement and capture reference](/docs/reference/placement-capture/) now states that `placementHash` covers the whole placement descriptor. Editing or removing `context` therefore changes the hash. The behavior itself did not change.
