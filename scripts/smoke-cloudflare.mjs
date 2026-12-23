@@ -72,10 +72,12 @@ async function request(path, expectedStatus, expectedType, redirect = 'follow') 
   return body;
 }
 
-async function requestAsset(path, expectedType) {
+async function requestAsset(page, extension, prefix, expectedType) {
   const deadline = Date.now() + 60_000;
   let waiting = false;
   while (true) {
+    // An edge can briefly serve the previous page, whose hashed assets are already gone.
+    const path = referencedAsset(await request(page, 200, 'text/html'), extension, prefix);
     try {
       return await request(path, 200, expectedType);
     } catch (error) {
@@ -120,9 +122,6 @@ if (redirectsMode) {
     console.log(`${response.status} ${path} → ${actualLocation}`);
   }
 } else {
-  let homeHtml = '';
-  let examplesHtml = '';
-  let workbenchHtml = '';
   for (const path of [
     '/',
     '/docs/getting-started/',
@@ -132,19 +131,16 @@ if (redirectsMode) {
     '/docs/workbench/',
     '/docs/changelog/',
   ]) {
-    const html = await request(path, 200, 'text/html');
-    if (path === '/') homeHtml = html;
-    if (path === '/docs/examples/') examplesHtml = html;
-    if (path === '/docs/workbench/') workbenchHtml = html;
+    await request(path, 200, 'text/html');
   }
   await request('/workbench-data/tone-exploration.json', 200, 'application/json');
 
   await request('/does-not-exist-cloudflare-smoke', 404, 'text/html');
-  for (const [html, extension, prefix, type] of [
-    [homeHtml, '.css', '/assets/', 'text/css'],
-    [examplesHtml, '.svg', '/previews/', 'image/svg+xml'],
-    [workbenchHtml, '.js', '/assets/', 'javascript'],
+  for (const [page, extension, prefix, type] of [
+    ['/', '.css', '/assets/', 'text/css'],
+    ['/docs/examples/', '.svg', '/previews/', 'image/svg+xml'],
+    ['/docs/workbench/', '.js', '/assets/', 'javascript'],
   ]) {
-    await requestAsset(referencedAsset(html, extension, prefix), type);
+    await requestAsset(page, extension, prefix, type);
   }
 }
