@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { VERSION } from '../packages/diagram-gen/src/scaffold.mjs';
 
 const checkout = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = process.argv[2];
@@ -72,8 +73,8 @@ assert.ok(
   'Installed module must stay inside consumer node_modules.',
 );
 const engine = await import(pathToFileURL(modulePath));
-const archive = path.join(checkout, 'artifacts/takazudo-zudo-diagram-gen-0.1.0.tgz');
-const initializerArchive = path.join(checkout, 'artifacts/create-zudo-diagram-gen-0.1.0.tgz');
+const archive = path.join(checkout, `artifacts/takazudo-zudo-diagram-gen-${VERSION}.tgz`);
+const initializerArchive = path.join(checkout, `artifacts/create-zudo-diagram-gen-${VERSION}.tgz`);
 const cli = path.join(path.dirname(modulePath), 'cli.mjs');
 function command(args, expected = 0, env = {}) {
   const result = spawnSync(process.execPath, [cli, ...args], {
@@ -402,7 +403,7 @@ assert.equal(
 );
 await json(path.join(consumer, 'rounds/r01/c01/candidate.json'), metadata);
 
-// The initializer archive must run without fetching the unpublished engine by registry name.
+// The initializer archive must run without fetching the engine by registry name.
 const bootstrap = path.join(output, 'initializer-bootstrap');
 await mkdir(bootstrap);
 await json(path.join(bootstrap, 'package.json'), {

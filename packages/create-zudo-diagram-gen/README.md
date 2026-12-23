@@ -1,28 +1,31 @@
 # create-zudo-diagram-gen
 
-Initialize a small local zfb app for comparing and refining SVG diagram candidates. The generated project stores the brief, session metadata, rounds, and SVG files. Its installed `@takazudo/zudo-diagram-gen` engine owns the review interface. The engine archive includes a core skill file and references, but you must explicitly load them or verify project-local host discovery; the initializer installs no personal skill.
+Initialize a small local zfb app for comparing and refining SVG diagram candidates. The generated project stores the brief, session metadata, rounds, and SVG files. Its installed `@takazudo/zudo-diagram-gen` engine owns the review interface. The engine package includes a core skill file and references, but you must explicitly load them or verify project-local host discovery; the initializer installs no personal skill.
 
-New generated hosts pin ZFB 10.1.0 and need Node.js 24 or later. Pack and run this initializer from the source checkout with Node.js 26.15.1 and pnpm 10.30.3. Package version `0.1.0` is a development handoff; this repository does not claim it has been published.
-
-## Run from this source checkout
-
-First follow the root README to install dependencies and pack the engine. Then run the initializer with the engine archive's **absolute path**:
+## Create a workspace
 
 ```bash
-node packages/create-zudo-diagram-gen/bin/create-zudo-diagram-gen.mjs \
-  ./diagram-review \
-  --name "Help diagram exploration" \
-  --engine-package "/absolute/path/to/takazudo-zudo-diagram-gen-0.1.0.tgz" \
-  --yes
-
+npm create zudo-diagram-gen@latest diagram-review
 cd diagram-review
 pnpm install
 pnpm dev
 ```
 
-The `file:` dependency points at that tarball. Keep it available when reinstalling dependencies, or regenerate the workspace using its new absolute path. The initializer rejects relative local archive paths because the generated project's working directory differs from the caller's.
+New generated hosts pin ZFB 10.1.0 and need Node.js 24 or later.
 
-Registry convenience commands are outside the verified setup until publication is independently established. Use the local source or installed initializer archive.
+## Run from a source checkout
+
+To try unreleased changes, use Node.js 26.15.1 and pnpm 10.30.3 in the source checkout. Follow the root README to install dependencies and pack the engine. Then run the initializer with the engine archive's **absolute path**:
+
+```bash
+node packages/create-zudo-diagram-gen/bin/create-zudo-diagram-gen.mjs \
+  ./diagram-review \
+  --name "Help diagram exploration" \
+  --engine-package "/absolute/path/to/takazudo-zudo-diagram-gen-<version>.tgz" \
+  --yes
+```
+
+The `file:` dependency points at that tarball. Keep it available when reinstalling dependencies, or regenerate the workspace using its new absolute path. The initializer rejects relative local archive paths because the generated project's working directory differs from the caller's.
 
 ## Options
 
@@ -30,7 +33,7 @@ Registry convenience commands are outside the verified setup until publication i
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `[destination]`           | Relative or absolute output directory; defaults to `./diagram-session`. An existing directory must be empty.                                                                                                |
 | `--name <title>`          | Human-readable session title; defaults to the destination basename. A safe slug becomes the package name. The persisted session ID adds a UUID so same-named workspaces have separate browser review state. |
-| `--engine-package <spec>` | Engine dependency override: version or tag, complete engine package spec, npm alias, or absolute existing `.tgz`/`.tar.gz` path. Default: `0.1.0`.                                                          |
+| `--engine-package <spec>` | Engine dependency override: version or tag, complete engine package spec, npm alias, or absolute existing `.tgz`/`.tar.gz` path. Default: the initializer's own version.                                                          |
 | `--project`               | Create one installed multi-session host with a starter `sessions/diagram` registration.                                                                                                                     |
 | `--install`               | Run `pnpm install` after generation. Default: disabled.                                                                                                                                                     |
 | `--yes`, `-y`             | Accepted for automation. Initialization uses predictable defaults and never prompts; each new session receives a unique identity.                                                                           |
@@ -86,6 +89,6 @@ pnpm exec vitest run packages/create-zudo-diagram-gen/test/initializer.test.mjs
 
 Tests cover initialization in paths containing spaces and quotes, destination protection, symlinks, engine archive references, predictable package metadata with unique session identity, explicit installation, CLI errors, and a valid empty session scaffold. Root integration checks also exercise a packed engine consumer.
 
-Use `--project` to create one installed host with `project.json` and a starter session under `sessions/diagram/`. The public API accepts `createProject({destination,project:true,sessions:[{slug,id?,title?,target?}]})` for multiple sessions. Session IDs stay stable and candidate IDs need only be unique within an ordinary session. The generated scaffold comes from the engine's authoritative source; the standalone initializer bundles that source without depending on an unpublished engine registry version.
+Use `--project` to create one installed host with `project.json` and a starter session under `sessions/diagram/`. The public API accepts `createProject({destination,project:true,sessions:[{slug,id?,title?,target?}]})` for multiple sessions. Session IDs stay stable and candidate IDs need only be unique within an ordinary session. The generated scaffold comes from the engine's authoritative source; the standalone initializer bundles that source and does not depend on the engine package.
 
 Older single-session hosts may have an export:html script targeting root diagram-review.html, now protected as source. Use the explicit exports/ command above or deliberately update your own script. Existing host scripts are not rewritten automatically.

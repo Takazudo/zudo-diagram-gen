@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn, spawnSync } from 'node:child_process';
 import { chromium } from 'playwright';
+import { VERSION } from '../packages/diagram-gen/src/scaffold.mjs';
 import { checkConsumerDev } from './check-zfb-consumer-dev.mjs';
 
 const checkout = resolve('.');
@@ -20,11 +21,11 @@ function run(command, args, cwd) {
 }
 run(
   'tar',
-  ['-xzf', resolve('artifacts/create-zudo-diagram-gen-0.1.0.tgz'), '-C', initializer],
+  ['-xzf', resolve(`artifacts/create-zudo-diagram-gen-${VERSION}.tgz`), '-C', initializer],
   checkout,
 );
 const { createProject } = await import(pathToFileURL(join(initializer, 'package/src/index.mjs')));
-const enginePackage = resolve('artifacts/takazudo-zudo-diagram-gen-0.1.0.tgz');
+const enginePackage = resolve(`artifacts/takazudo-zudo-diagram-gen-${VERSION}.tgz`);
 const versions = ['2.21.1', '3.2.0', '4.3.0', '4.5.0', '10.0.1', '10.1.0'];
 const results = [];
 const literal = 'Literal marker text: data-zfb-island="Demo" and zr:1:example';

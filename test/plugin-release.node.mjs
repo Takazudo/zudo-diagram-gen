@@ -374,3 +374,23 @@ test('whole dry-run planner reads mocked remotes without changing checkout or Gi
   assert.throws(() => invoke('0.1.0'), /tag objects differ/);
   assert.deepEqual(snapshot(), advancedBefore);
 });
+
+test('npm package tags and releases do not affect plugin planning', () => {
+  const plugin = {
+    current: '0.1.0',
+    tags: { 'v0.1.0': { object: 'annotated', commit: 'original' } },
+    releases: [{ tag_name: 'v0.1.0', draft: false, assets: [] }],
+    prs: [],
+  };
+  const mixed = {
+    ...plugin,
+    tags: { ...plugin.tags, 'npm-v9.0.0': { object: 'light', commit: 'npm' } },
+    releases: [...plugin.releases, { tag_name: 'npm-v9.0.0', draft: false, assets: [] }],
+  };
+  assert.deepEqual(selectRelease(mixed), selectRelease(plugin));
+  assert.deepEqual(selectRelease(mixed, '0.1.0'), selectRelease(plugin, '0.1.0'));
+  assert.throws(
+    () => selectRelease({ ...plugin, tags: { ...plugin.tags, 'npm-vnext': {} } }),
+    /Unrelated tag/,
+  );
+});

@@ -4,6 +4,16 @@
   "description": "A zfb-based workspace for comparing and refining SVG diagram candidates.",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://zudo-diagram-gen.zudolab.dev/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Takazudo/zudo-diagram-gen.git",
+    "directory": "packages/diagram-gen"
+  },
+  "bugs": "https://github.com/Takazudo/zudo-diagram-gen/issues",
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=22"
   },

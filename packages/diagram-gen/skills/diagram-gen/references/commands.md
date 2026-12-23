@@ -1,6 +1,6 @@
 # Commands and saved review inputs
 
-Use `pnpm exec zudo-diagram-gen` in the installed host. Commands work manually without a skill. `--out` is explicit; `--engine-package <absolute.tgz>` supports an unpublished engine. Create empty content, then author candidates:
+Use `pnpm exec zudo-diagram-gen` in the installed host. Commands work manually without a skill. `--out` is explicit; `--engine-package <absolute.tgz>` uses a locally packed engine. Create empty content, then author candidates:
 
 ```bash
 pnpm exec zudo-diagram-gen new --out /caller/new-session --brief /caller/brief.md --json

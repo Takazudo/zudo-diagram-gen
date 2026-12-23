@@ -10,7 +10,7 @@ For the skills-only ChatGPT plugin, use [Download the ChatGPT plugin](src/conten
 
 ## Local engine setup
 
-Engine and initializer are `0.1.0` local archives; registry publication is not established. Use Node.js 26.15.1 and pnpm 10.30.3 from `mise.toml`. From a source checkout:
+The engine and initializer are prepared for their first npm release, `0.1.0`; until `npm view create-zudo-diagram-gen version` shows it, use local archives. Use Node.js 26.15.1 and pnpm 10.30.3 from `mise.toml`. From a source checkout:
 
 ```bash
 pnpm install --frozen-lockfile

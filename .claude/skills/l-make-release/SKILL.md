@@ -3,7 +3,7 @@ name: l-make-release
 description: >-
   Release the zudo-diagram-gen ChatGPT plugin as a versioned Git tag and a
   downloadable GitHub Release ZIP. Use for /l-make-release or a request to cut a
-  plugin release. Never publishes to npm.
+  plugin release. Never publishes to npm; use /l-make-npm-release for that.
 user-invocable: true
 disable-model-invocation: true
 argument-hint: "[patch|minor|major|X.Y.Z] [--dry-run] [--confirm]"
@@ -19,7 +19,7 @@ not an instruction to execute a release.
 ## Contract
 
 - Version source: `plugins/zudo-diagram-gen/plugin.json`. Tags are `vX.Y.Z`.
-- Do not bump the private workspace or the two local-archive package versions.
+- Do not bump the private workspace or the two npm package versions.
   They are separate from the plugin distribution version.
 - Publish `zudo-diagram-gen-vX.Y.Z.zip`, the identical convenience asset
   `zudo-diagram-gen.zip`, and `SHA256SUMS` on one GitHub Release.

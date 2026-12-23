@@ -4,9 +4,18 @@ A package-owned local SVG review system. Agents author saved candidate files; pe
 
 ## Availability and first task
 
-Version 0.1.0 is available through local source archives; this package does not establish registry publication. The engine runtime supports Node 22 or later. New ZFB 10 hosts need Node 24 or later. Pack from the source repository with Node.js 26.15.1 and pnpm 10.30.3, create a new caller destination with the source/locally installed initializer and the absolute engine archive, then install in that host. Keep the archive at the recorded path for reinstalls. No personal skill/Git installation occurs.
+Create a review workspace with the initializer, which installs this engine as a dependency:
 
-The archive includes `skills/diagram-gen/SKILL.md` and `references/commands.md`, `authoring.md`, `scenarios.md`. Resolve the installed SKILL.md with `require.resolve('@takazudo/zudo-diagram-gen/skills/diagram-gen/SKILL.md')`; explicitly ask the agent to read it and relative references. Optionally copy the complete directory into a new explicitly chosen project-local host skill directory and verify that host's discovery. Inclusion alone proves neither personal installation nor native automatic discovery. Manual commands remain available.
+```bash
+npm create zudo-diagram-gen@latest diagram-review
+cd diagram-review
+pnpm install
+pnpm dev
+```
+
+The engine runtime supports Node 22 or later. New ZFB 10 hosts need Node 24 or later. To try unreleased changes, pack the engine from the source repository with Node.js 26.15.1 and pnpm 10.30.3 and pass its absolute archive path as `--engine-package`; keep that archive at the recorded path for reinstalls. No personal skill/Git installation occurs.
+
+The package includes `skills/diagram-gen/SKILL.md` and `references/commands.md`, `authoring.md`, `scenarios.md`. Resolve the installed SKILL.md with `require.resolve('@takazudo/zudo-diagram-gen/skills/diagram-gen/SKILL.md')`; explicitly ask the agent to read it and relative references. Optionally copy the complete directory into a new explicitly chosen project-local host skill directory and verify that host's discovery. Inclusion alone proves neither personal installation nor native automatic discovery. Manual commands remain available.
 
 Ask for one diagram or a bounded exploration: explain a public review workflow at 360 × 200 CSS pixels, preserve its facts/labels, present saved IDs and inspect images at actual placement. The skill grounds an Intent/Must show/May drop/References/Lock/Target/Language and fonts brief. Authors create artwork outside the CLI; it never calls a model. Personal /my-diagram-gen path policy remains external.
 
