@@ -8,7 +8,7 @@ sidebar_position: 11
 | --- | --- |
 | The skill is not discovered | Repository files do not establish installation. [Explicitly load the packaged skill](../agent-workflow/core-and-wrapper.mdx) or verify your host's supported project mechanism. |
 | Plugin tone resources are missing | A source checkout/archive omits assembled tones. Obtain an assembled ZIP; [maintainers can verify its fresh extraction](../development/plugin-maintenance.mdx). |
-| Local dependency installation failed | Keep created files and the absolute engine archive. Retry installation in that destination, then resume; never create over existing content. See [local setup](../getting-started/local-archives.mdx). |
+| Local dependency installation failed | Keep created files, and the absolute engine archive if you used one. Retry installation in that destination, then resume; never create over existing content. See [Installation](../getting-started/local-archives.mdx). |
 | Review notes did not follow a new host or port | Browser storage is origin-local. Transfer the actual downloaded Review JSON or copied feedback; the CLI cannot read browser storage. |
 | Changed since review | The fingerprint changed. Inspect the actual current drawing, then explicitly renew review. Keep earlier IDs and evidence. |
 | Dark asset unavailable | No dark SVG is declared. Author a complete asset or review the available theme; a backdrop switch cannot generate it. |
