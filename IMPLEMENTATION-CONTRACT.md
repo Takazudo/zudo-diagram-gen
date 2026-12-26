@@ -4,7 +4,7 @@ The packages are published on npm from `0.1.0`; this records merged agent-first 
 
 ## Boundaries
 
-The root remains one zudo-doc 19.2.0 site on ZFB SDK/runtime/md-wasm 10.1.0, using zudo-react, zudo-wind, semantic host tokens and the chrome-bound workbench. New consumers pin ZFB SDK/runtime 10.1.0 and TypeScript 6.0.3 with the default esbuild backend. The engine retains ZFB 2 Preact, ZFB 3/4/10 zudo-react and the ZFB 4.3.0 minimum. Engine owns app/rendering/CLI/resources; hosts own ordinary session/project content. Root Node >=26.15.0, pnpm 10.30.3, ESM runtime shipped directly. No personal path convention, Git initialization, model service, MCP, browser-source write endpoint, automatic agent resume or incidental personal skill installation.
+The root remains one zudo-doc 19.3.1 site on ZFB SDK/runtime/md-wasm 10.2.0, using zudo-react, zudo-wind, semantic host tokens and the chrome-bound workbench. New consumers pin ZFB SDK/runtime 10.2.0 and TypeScript 6.0.3 with the default esbuild backend. The engine retains ZFB 2 Preact, ZFB 3/4/10 zudo-react and the ZFB 4.3.0 minimum. Engine owns app/rendering/CLI/resources; hosts own ordinary session/project content. Root Node >=26.15.0, pnpm 10.30.3, ESM runtime shipped directly. No personal path convention, Git initialization, model service, MCP, browser-source write endpoint, automatic agent resume or incidental personal skill installation.
 
 ## Implemented resources and APIs
 

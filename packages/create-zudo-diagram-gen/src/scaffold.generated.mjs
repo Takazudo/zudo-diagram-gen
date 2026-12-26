@@ -253,8 +253,8 @@ function scaffold({ id, nameSlug, title, engine }) {
       },
       dependencies: {
         [ENGINE_PACKAGE]: engine,
-        '@takazudo/zfb': '10.1.0',
-        '@takazudo/zfb-runtime': '10.1.0',
+        '@takazudo/zfb': '10.2.0',
+        '@takazudo/zfb-runtime': '10.2.0',
       },
       devDependencies: { typescript: '6.0.3', '@types/node': '26.6.12' },
     }),
