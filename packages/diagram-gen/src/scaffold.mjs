@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { lstat, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 export const ENGINE_PACKAGE = '@takazudo/zudo-diagram-gen';
 
 /**

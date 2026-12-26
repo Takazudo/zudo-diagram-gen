@@ -1,4 +1,4 @@
-# Current implementation contract — 0.1.0 development
+# Current implementation contract — 0.1.1 development
 
 The packages are published on npm from `0.1.0`; this records merged agent-first behavior through P09, with P10 documentation and P11 integrated acceptance separate. The original source contract is preserved verbatim in [the baseline archive](IMPLEMENTATION-CONTRACT-BASELINE.md). Frozen P00 targets and historical gates remain in [CONTRACTS.md](docs/agent-first/CONTRACTS.md) and [BASELINE.md](docs/agent-first/BASELINE.md); they are not evidence that every interface was shipped by P00.
 

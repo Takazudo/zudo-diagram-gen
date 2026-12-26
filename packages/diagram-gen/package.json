@@ -1,6 +1,6 @@
 {
   "name": "@takazudo/zudo-diagram-gen",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A zfb-based workspace for comparing and refining SVG diagram candidates.",
   "type": "module",
   "license": "MIT",
