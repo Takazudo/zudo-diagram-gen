@@ -271,7 +271,7 @@ function scaffold({ id, nameSlug, title, engine }) {
       include: ['pages/**/*.tsx', 'zfb.config.ts'],
     }),
     'zfb.config.ts':
-      "import { defineConfig } from '@takazudo/zfb/config';\n\nexport default defineConfig({});\n",
+      "import { defineConfig } from '@takazudo/zfb/config';\n\nexport default defineConfig({ wind: false });\n",
     '.gitignore':
       'node_modules/\ndist/\n.zfb/\n.zfb-*\n.generated/\npages/index.tsx\nexports/diagram-review.html\n',
     'session.json': json({

@@ -56,7 +56,7 @@ test('creates an empty session with predictable defaults and package-owned page 
   assert.deepEqual(await readdir(path.join(result.directory, 'rounds/r01')), ['round.json']);
   assert.match(
     await readFile(path.join(result.directory, 'zfb.config.ts'), 'utf8'),
-    /defineConfig\(\{\}\)/,
+    /defineConfig\(\{ wind: false \}\)/,
   );
   assert.match(
     await readFile(path.join(result.directory, 'AGENTS.md'), 'utf8'),
