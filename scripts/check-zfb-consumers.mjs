@@ -59,6 +59,11 @@ try {
         const ts = JSON.parse(await readFile(tsFile, 'utf8'));
         ts.compilerOptions.jsxImportSource = 'preact';
         await writeFile(tsFile, JSON.stringify(ts, null, 2) + '\n');
+        // ZFB 2 ZfbConfig has tailwind, not wind. New 10.2 hosts keep wind: false.
+        await writeFile(
+          join(root, 'zfb.config.ts'),
+          "import { defineConfig } from '@takazudo/zfb/config';\n\nexport default defineConfig({});\n",
+        );
       }
       await writeFile(manifestFile, JSON.stringify(manifest, null, 2) + '\n');
       const content = kind === 'project' ? join(root, 'sessions/diagram') : root;
