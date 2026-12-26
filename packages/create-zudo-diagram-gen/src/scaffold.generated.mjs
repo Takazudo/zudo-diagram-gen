@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { lstat, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 export const ENGINE_PACKAGE = '@takazudo/zudo-diagram-gen';
 
 /**
@@ -253,8 +253,8 @@ function scaffold({ id, nameSlug, title, engine }) {
       },
       dependencies: {
         [ENGINE_PACKAGE]: engine,
-        '@takazudo/zfb': '10.1.0',
-        '@takazudo/zfb-runtime': '10.1.0',
+        '@takazudo/zfb': '10.2.0',
+        '@takazudo/zfb-runtime': '10.2.0',
       },
       devDependencies: { typescript: '6.0.3', '@types/node': '26.6.12' },
     }),
@@ -272,7 +272,7 @@ function scaffold({ id, nameSlug, title, engine }) {
       include: ['pages/**/*.tsx', 'zfb.config.ts'],
     }),
     'zfb.config.ts':
-      "import { defineConfig } from '@takazudo/zfb/config';\n\nexport default defineConfig({});\n",
+      "import { defineConfig } from '@takazudo/zfb/config';\n\nexport default defineConfig({ wind: false });\n",
     '.gitignore':
       'node_modules/\ndist/\n.zfb/\n.zfb-*\n.generated/\npages/index.tsx\nexports/diagram-review.html\n',
     'session.json': json({

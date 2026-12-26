@@ -34,8 +34,8 @@ test('creates an empty session with predictable defaults and package-owned page 
   assert.equal(pkg.name, 'note-history-help');
   assert.equal(pkg.private, true);
   assert.equal(pkg.dependencies['@takazudo/zudo-diagram-gen'], VERSION);
-  assert.equal(pkg.dependencies['@takazudo/zfb'], '10.1.0');
-  assert.equal(pkg.dependencies['@takazudo/zfb-runtime'], '10.1.0');
+  assert.equal(pkg.dependencies['@takazudo/zfb'], '10.2.0');
+  assert.equal(pkg.dependencies['@takazudo/zfb-runtime'], '10.2.0');
   assert.equal(pkg.dependencies.hono, undefined);
   assert.equal(pkg.dependencies.preact, undefined);
   assert.equal(pkg.dependencies['preact-render-to-string'], undefined);
@@ -56,7 +56,7 @@ test('creates an empty session with predictable defaults and package-owned page 
   assert.deepEqual(await readdir(path.join(result.directory, 'rounds/r01')), ['round.json']);
   assert.match(
     await readFile(path.join(result.directory, 'zfb.config.ts'), 'utf8'),
-    /defineConfig\(\{\}\)/,
+    /defineConfig\(\{ wind: false \}\)/,
   );
   assert.match(
     await readFile(path.join(result.directory, 'AGENTS.md'), 'utf8'),

@@ -11,7 +11,7 @@ pnpm install
 pnpm dev
 ```
 
-New generated hosts pin ZFB 10.1.0 and need Node.js 24 or later.
+New generated hosts pin ZFB 10.2.0 and need Node.js 24 or later.
 
 ## Run from a source checkout
 
@@ -46,7 +46,7 @@ Use `--` before a destination that begins with a dash. Paths and titles can cont
 
 The initial `rounds/r01/round.json` contains no candidates. This is a valid empty gallery, ready for an agent to populate after writing the brief. `AGENTS.md` documents the candidate format and review workflow; `CLAUDE.md` points to those instructions.
 
-`zfb.config.ts` uses the normal `defineConfig` entrypoint. The engine generates `pages/index.tsx` for the viewer when its development/build command runs; do not edit that generated page. New hosts pin `@takazudo/zfb` and `@takazudo/zfb-runtime` to `10.1.0`, pin TypeScript `6.0.3`, and configure the zudo-react JSX import source in `tsconfig.json`. They do not need Preact, preact-render-to-string, or a direct Hono dependency; Hono is owned by zfb-runtime. Existing ZFB 2/3 sessions retain their compatible dependencies; the engine also retains ZFB 4.3.0 and 4.5.0 support. The root showcase uses zudo-doc and ZFB. The generated `pnpm-workspace.yaml` makes a session independent of a surrounding workspace.
+`zfb.config.ts` uses the normal `defineConfig` entrypoint and sets `wind: false`, because the generated viewer page is engine-owned and gitignored. The engine generates `pages/index.tsx` for the viewer when its development/build command runs; do not edit that generated page. New hosts pin `@takazudo/zfb` and `@takazudo/zfb-runtime` to `10.2.0`, pin TypeScript `6.0.3`, and configure the zudo-react JSX import source in `tsconfig.json`. They do not need Preact, preact-render-to-string, or a direct Hono dependency; Hono is owned by zfb-runtime. Existing ZFB 2/3 sessions retain their compatible dependencies; the engine also retains ZFB 4.3.0 and 4.5.0 support. The root showcase uses zudo-doc and ZFB. The generated `pnpm-workspace.yaml` makes a session independent of a surrounding workspace.
 
 | Command                                                                     | Purpose                                                                           |
 | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |

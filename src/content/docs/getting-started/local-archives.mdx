@@ -4,7 +4,7 @@ description: Create a private review workspace from npm, or from local archives,
 sidebar_position: 3
 ---
 
-Create a review workspace with the published initializer. New generated hosts pin ZFB 10.1.0 and need Node.js 24 or later, plus pnpm.
+Create a review workspace with the published initializer. New generated hosts pin ZFB 10.2.0 and need Node.js 24 or later, plus pnpm.
 
 ## Install from npm
 
@@ -29,12 +29,12 @@ pnpm install --frozen-lockfile
 pnpm pack:local
 ```
 
-Packing prints absolute engine and initializer archive paths. For version 0.1.0, from the checkout root:
+Packing prints absolute engine and initializer archive paths. For version 0.1.1, from the checkout root:
 
 {/* reader:initialize */}
 
 ```bash
-diagram_engine_archive="$(pwd)/artifacts/takazudo-zudo-diagram-gen-0.1.0.tgz"
+diagram_engine_archive="$(pwd)/artifacts/takazudo-zudo-diagram-gen-0.1.1.tgz"
 diagram_session="$(mktemp -d)/diagram-session"
 node packages/create-zudo-diagram-gen/bin/create-zudo-diagram-gen.mjs   "$diagram_session" --name "Review workflow explanation"   --engine-package "$diagram_engine_archive" --yes
 cd "$diagram_session"

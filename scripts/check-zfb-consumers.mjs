@@ -26,7 +26,7 @@ run(
 );
 const { createProject } = await import(pathToFileURL(join(initializer, 'package/src/index.mjs')));
 const enginePackage = resolve(`artifacts/takazudo-zudo-diagram-gen-${VERSION}.tgz`);
-const versions = ['2.21.1', '3.2.0', '4.3.0', '4.5.0', '10.0.1', '10.1.0'];
+const versions = ['2.21.1', '3.2.0', '4.3.0', '4.5.0', '10.0.1', '10.1.0', '10.2.0'];
 const results = [];
 const literal = 'Literal marker text: data-zfb-island="Demo" and zr:1:example';
 const fixture = JSON.parse(await readFile('examples/tone-exploration/session.json', 'utf8'));
@@ -45,8 +45,8 @@ try {
       const manifestFile = join(root, 'package.json');
       const manifest = JSON.parse(await readFile(manifestFile, 'utf8'));
       // Verify the initializer's actual default before preparing older controls.
-      assert.equal(manifest.dependencies['@takazudo/zfb'], '10.1.0');
-      assert.equal(manifest.dependencies['@takazudo/zfb-runtime'], '10.1.0');
+      assert.equal(manifest.dependencies['@takazudo/zfb'], '10.2.0');
+      assert.equal(manifest.dependencies['@takazudo/zfb-runtime'], '10.2.0');
       manifest.dependencies['@takazudo/zfb'] = version;
       manifest.dependencies['@takazudo/zfb-runtime'] = version;
       if (version.startsWith('2.')) {
@@ -59,6 +59,11 @@ try {
         const ts = JSON.parse(await readFile(tsFile, 'utf8'));
         ts.compilerOptions.jsxImportSource = 'preact';
         await writeFile(tsFile, JSON.stringify(ts, null, 2) + '\n');
+        // ZFB 2 ZfbConfig has tailwind, not wind. New 10.2 hosts keep wind: false.
+        await writeFile(
+          join(root, 'zfb.config.ts'),
+          "import { defineConfig } from '@takazudo/zfb/config';\n\nexport default defineConfig({});\n",
+        );
       }
       await writeFile(manifestFile, JSON.stringify(manifest, null, 2) + '\n');
       const content = kind === 'project' ? join(root, 'sessions/diagram') : root;
@@ -199,7 +204,7 @@ try {
         assert.deepEqual(errors, []);
         await offline.close();
         const dev =
-          version === '10.1.0' && kind === 'session' ? await checkConsumerDev(root) : undefined;
+          version === '10.2.0' && kind === 'session' ? await checkConsumerDev(root) : undefined;
         results.push({ version, kind, installed, browser: browser.version(), dev, ok: true });
       } finally {
         const exited = new Promise((accept) => preview.once('exit', accept));
