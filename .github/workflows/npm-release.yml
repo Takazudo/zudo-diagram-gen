@@ -5,6 +5,10 @@ name: npm release
 on:
   workflow_dispatch:
     inputs:
+      release_sha:
+        description: Exact reviewed main merge SHA
+        required: true
+        type: string
       version:
         description: Version to publish. Must equal both package versions.
         required: true
@@ -43,6 +47,10 @@ jobs:
         with:
           node-version: 26.15.1
           package-manager-cache: false
+      - name: Bind dispatch to accepted commit
+        env:
+          ACCEPTED: ${{ inputs.release_sha }}
+        run: test "$GITHUB_SHA" = "$ACCEPTED"
       - name: Check versions and release notes
         env:
           VERSION: ${{ inputs.version }}
@@ -51,8 +59,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          passed="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push&status=success" --jq .total_count)"
-          [ "$passed" -gt 0 ] || { echo "No successful main CI run for $GITHUB_SHA"; exit 1; }
+          set -euo pipefail
+          run="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push&branch=main" --jq '.workflow_runs[0] | select(.conclusion=="success") | .id')"
+          test -n "$run"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" --jq '.jobs[] | select(.name=="verify") | .conclusion' | grep -Fx success
       - run: pnpm install --frozen-lockfile --strict-peer-dependencies
       - run: pnpm pack:local
       - name: Build a fresh consumer from the packed archives
@@ -102,11 +112,16 @@ jobs:
         run: |
           set -euo pipefail
           publish() {
-            if npm view "$1@$VERSION" version >/dev/null 2>&1; then
-              echo "$1@$VERSION is already on npm, skipping"
+            archive="./release-pack/$2-$VERSION.tgz"
+            versions="$(npm view "$1" versions --json)"
+            jq -e 'type == "array" and length > 0 and all(.[]; type == "string")' <<< "$versions" >/dev/null
+            if jq -e --arg version "$VERSION" 'index($version) != null' <<< "$versions" >/dev/null; then
+              expected="sha512-$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)"
+              test "$(npm view "$1@$VERSION" dist.integrity)" = "$expected"
+              echo "$1@$VERSION already matches verified archive"
               return 0
             fi
-            npm publish "./release-pack/$2-$VERSION.tgz" --access public
+            npm publish "$archive" --access public
           }
           # The registry can take minutes to list a version after publish succeeds.
           confirm() {

@@ -4,14 +4,14 @@ on:
   pull_request:
     paths: ['.github/workflows/**']
   push:
-    branches: [main, 'base/**']
+    branches: [main, develop, 'base/**']
     paths: ['.github/workflows/**']
 
 permissions:
   contents: read
 
 concurrency:
-  group: actionlint-${{ github.head_ref || github.ref }}
+  group: actionlint-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

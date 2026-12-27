@@ -3,10 +3,10 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, 'base/**']
+    branches: [main, develop, 'base/**']
 
 concurrency:
-  group: ci-${{ github.head_ref || github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -26,6 +26,8 @@ jobs:
         with:
           node-version: 26.15.1
       - run: pnpm install --frozen-lockfile --strict-peer-dependencies
+      - run: node scripts/agent-workflows/check.mjs
+      - run: node --test scripts/agent-workflows/contract.test.mjs
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm check
@@ -46,6 +48,7 @@ jobs:
         shell: bash
         run: |
           pnpm pack:local
+          node scripts/agent-workflows/check-output.mjs
           version="$(node -p 'require("./packages/diagram-gen/package.json").version')"
           ENGINE_TGZ="$GITHUB_WORKSPACE/artifacts/takazudo-zudo-diagram-gen-$version.tgz"
           INITIALIZER_TGZ="$GITHUB_WORKSPACE/artifacts/create-zudo-diagram-gen-$version.tgz"

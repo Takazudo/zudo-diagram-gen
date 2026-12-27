@@ -3,11 +3,11 @@ name: Plugin ZIP
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, develop]
     tags: ['v*']
 
 concurrency:
-  group: plugin-zip-${{ github.head_ref || github.ref }}
+  group: plugin-zip-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -40,6 +40,7 @@ jobs:
           fi
           echo "version=$(node scripts/plugin-release.mjs version)" >> "$GITHUB_OUTPUT"
           (cd artifacts/release && sha256sum -c SHA256SUMS)
+      - run: node scripts/agent-workflows/check-output.mjs plugin
       - name: Save actual plugin ZIPs (not source-code archives)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

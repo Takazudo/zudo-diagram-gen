@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-if [[ "${1:-}" != "--guarded" ]]; then
+if [[ "${1:-}" != "--guarded" && -f "$HOME/.codex/scripts/heavy-guard.sh" ]]; then
   exec bash "$HOME/.codex/scripts/heavy-guard.sh" -- bash "$0" --guarded
 fi
 

@@ -4,11 +4,17 @@ This repository has two independent releases:
 
 | Release | Version source | Tag | Skill |
 | --- | --- | --- | --- |
-| ChatGPT plugin ZIP | `plugins/zudo-diagram-gen/plugin.json` | `vX.Y.Z` | `/l-make-release` |
-| npm packages `@takazudo/zudo-diagram-gen` and `create-zudo-diagram-gen` | both package manifests, always equal | `npm-vX.Y.Z` | `/l-make-npm-release` |
+| ChatGPT plugin ZIP | `plugins/zudo-diagram-gen/plugin.json` | `vX.Y.Z` | `l-release plugin` or `/l-make-release` |
+| npm packages `@takazudo/zudo-diagram-gen` and `create-zudo-diagram-gen` | both package manifests, always equal | `npm-vX.Y.Z` | `l-release npm` or `/l-make-npm-release` |
 
 A plugin release never publishes npm packages, and an npm release never becomes
 GitHub's latest release, which serves the stable plugin download.
+
+## Reviewed rounds
+
+Read [the common gates](.agents/skills/l-release/SKILL.md), then the selected [plugin procedure](scripts/agent-workflows/plugin.md) or [npm procedure](scripts/agent-workflows/npm.md). Authorize each independently. Both aliases preserve all version and confirmation arguments. For npm, supply the accepted main commit as `release_sha` for both manual dispatches. The default branch after cutover is develop, so explicitly select main. The Monday advisory schedule follows the default branch. No PR publishes.
+
+Use [audit](.agents/skills/l-release-audit/SKILL.md) before and after changes and [recovery](.agents/skills/l-release-recover/SKILL.md) for a partial delivery. Keep a PR ledger with owner, destination, frozen main/develop, previous delivery, included changes, version, head/base checks, accepted merge, run links, asset or package hashes, provenance, channel, docs smoke, sync and remaining holds.
 
 ## npm packages
 
