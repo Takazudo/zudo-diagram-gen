@@ -5,4 +5,4 @@ user-invocable: true
 disable-model-invocation: true
 ---
 
-Read [the canonical procedure](../../../.agents/skills/l-deps-bump/SKILL.md) from repository root path `.agents/skills/l-deps-bump/SKILL.md`. Stop if missing. Invoke `l-deps-bump` with all original arguments unchanged and in order, including `$ARGUMENTS`. Reject conflicting destinations.
+Read [the canonical procedure](../../../.agents/skills/l-deps-bump/SKILL.md) from repository root path `.agents/skills/l-deps-bump/SKILL.md`. Stop if missing. Follow that file directly in this context without invoking a skill by name. Use this exact argument sequence with original quoting `$ARGUMENTS`.

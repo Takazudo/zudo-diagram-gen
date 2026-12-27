@@ -111,31 +111,39 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          publish() {
-            archive="./release-pack/$2-$VERSION.tgz"
+          engine=@takazudo/zudo-diagram-gen
+          initializer=create-zudo-diagram-gen
+          engine_file="./release-pack/takazudo-zudo-diagram-gen-$VERSION.tgz"
+          initializer_file="./release-pack/create-zudo-diagram-gen-$VERSION.tgz"
+
+          verify_registry() {
+            local expected record
+            expected="sha512-$(openssl dgst -sha512 -binary "$2" | openssl base64 -A)"
+            record="$(npm view "$1@$VERSION" --json)"
+            jq -e --arg name "$1" --arg version "$VERSION" --arg digest "$expected" \
+              '.name == $name and .version == $version and .dist.integrity == $digest' <<< "$record" >/dev/null
+          }
+
+          deliver() {
+            local versions present
+            tar -xOzf "$2" package/package.json | jq -e --arg name "$1" --arg version "$VERSION" \
+              '.name == $name and .version == $version' >/dev/null
             versions="$(npm view "$1" versions --json)"
             jq -e 'type == "array" and length > 0 and all(.[]; type == "string")' <<< "$versions" >/dev/null
-            if jq -e --arg version "$VERSION" 'index($version) != null' <<< "$versions" >/dev/null; then
-              expected="sha512-$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)"
-              test "$(npm view "$1@$VERSION" dist.integrity)" = "$expected"
-              echo "$1@$VERSION already matches verified archive"
-              return 0
+            present="$(jq --arg version "$VERSION" 'index($version) != null' <<< "$versions")"
+            [[ "$present" == true || "$present" == false ]]
+            if [[ "$present" == false ]]; then
+              if [[ "$1" == "$initializer" ]]; then
+                verify_registry "$engine" "$engine_file"
+              fi
+              npm publish "$2" --access public
             fi
-            npm publish "$archive" --access public
+            # A failed read after a write requires reconciliation. Never repeat the upload here.
+            verify_registry "$1" "$2"
           }
-          # The registry can take minutes to list a version after publish succeeds.
-          confirm() {
-            for _ in $(seq 90); do
-              [ "$(npm view "$1@$VERSION" version 2>/dev/null || true)" = "$VERSION" ] && return 0
-              sleep 10
-            done
-            echo "$1@$VERSION is not visible on npm"
-            return 1
-          }
-          publish @takazudo/zudo-diagram-gen takazudo-zudo-diagram-gen
-          confirm @takazudo/zudo-diagram-gen
-          publish create-zudo-diagram-gen create-zudo-diagram-gen
-          confirm create-zudo-diagram-gen
+
+          deliver "$engine" "$engine_file"
+          deliver "$initializer" "$initializer_file"
 
   smoke:
     name: Install from npm

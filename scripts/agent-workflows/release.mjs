@@ -5,7 +5,16 @@ const products = new Map([
 ]);
 export function gate(round, state) {
   const required = ['verify', 'package', 'audit', ...(round.additional ?? [])];
+  const matches = (record) =>
+    ['head', 'main', 'tree', 'target', 'frozen'].every((key) => record?.[key] === round[key]);
   if (
+    !round.tree ||
+    !matches(state) ||
+    !matches(state.review) ||
+    state.review.approved !== true ||
+    !matches(state.pr) ||
+    !matches(state.push) ||
+    state.push.accepted !== round.accepted ||
     !products.has(round.target) ||
     round.base !== 'main' ||
     round.kind !== 'release' ||
@@ -13,13 +22,10 @@ export function gate(round, state) {
     !round.head ||
     !round.main ||
     !round.accepted ||
-    state.target !== round.target ||
-    state.frozen !== round.frozen ||
-    state.head !== round.head ||
-    state.main !== round.main ||
     state.accepted !== round.accepted ||
-    !state.approved ||
-    required.some((name) => state.pr?.[name] !== 'success' || state.push?.[name] !== 'success')
+    required.some(
+      (name) => state.pr.checks?.[name] !== 'success' || state.push.checks?.[name] !== 'success',
+    )
   )
     throw Error('Release evidence incomplete');
 }
@@ -43,6 +49,8 @@ export function rehearsal() {
         for (const name of items) {
           const fresh = await read();
           gate(round, fresh);
+          if (name === 'initializer' && fresh.engine !== 'verified')
+            throw Error('Engine verification lost');
           if (fresh[name] === 'verified') continue;
           if (fresh[name] !== 'absent' || state[name] === 'verified')
             throw Error('Delivery conflict');

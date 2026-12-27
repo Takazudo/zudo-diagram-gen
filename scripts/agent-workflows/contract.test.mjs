@@ -16,7 +16,7 @@ import { join, dirname } from 'node:path';
 import { parse } from 'yaml';
 import { check, scope, names, aliases } from './check.mjs';
 import { inventory, plan, apply, choose } from './resolve-bumps.mjs';
-import { composite } from './advisories.mjs';
+import { audit, composite } from './advisories.mjs';
 import { rehearsal } from './release.mjs';
 
 const read = (file) => readFileSync(file, 'utf8');
@@ -44,10 +44,30 @@ test('clean file-only checkout, aliases and deterministic regeneration', (t) => 
   check(root, true);
   assert.deepEqual(snapshot(), before);
   assert.equal(names.length, 5);
+  assert.deepEqual(Object.fromEntries(aliases), {
+    'l-make-release': 'plugin',
+    'l-make-npm-release': 'npm',
+  });
   for (const client of ['.claude', '.grok'])
     for (const [alias, dest] of aliases) {
       const text = read(join(root, client, 'skills', alias, 'SKILL.md'));
-      assert(text.includes('l-release ' + dest) && text.includes('$ARGUMENTS'));
+      assert(text.includes('l-release/SKILL.md'));
+      assert(text.includes('`' + dest + ' $ARGUMENTS`'));
+      assert(text.includes('Reject any additional destination.'));
+      assert.doesNotMatch(text, /Invoke `/i);
+      const args = '"1.2.3" --confirm --dry-run';
+      assert.equal(
+        text.match(/quoting `([^`]+)`/)[1].replace('$ARGUMENTS', args),
+        dest + ' ' + args,
+      );
+    }
+  for (const client of ['.claude', '.grok'])
+    for (const name of names) {
+      const text = read(join(root, client, 'skills', name, 'SKILL.md'));
+      assert.match(text, /Follow that file directly/);
+      assert.doesNotMatch(text, /Invoke `/i);
+      assert.equal(text.match(/quoting `([^`]+)`/)[1], '$ARGUMENTS');
+      if (name === 'l-release') assert.match(text, /exactly one leading plugin or npm/);
     }
   put('.grok/skills/l-release/SKILL.md', 'stale');
   assert.throws(() => check(root));
@@ -57,6 +77,17 @@ test('clean file-only checkout, aliases and deterministic regeneration', (t) => 
   rmSync(join(root, '.codex'), { recursive: true });
   rmSync(join(root, '.agents/skills/l-release/SKILL.md'));
   assert.throws(() => check(root, true));
+});
+test('hidden registrations in other folders cannot shadow managed names', (t) => {
+  const { root, put } = fixture(t);
+  for (const path of ['AGENTS.md', 'CLAUDE.md', '.agents', '.claude/skills', '.grok/skills'])
+    cpSync(path, join(root, path), { recursive: true });
+  for (const client of ['.agents', '.codex', '.claude', '.grok']) {
+    const path = client + '/skills/.extra/nested/SKILL.md';
+    put(path, '---\nname: "l-release"\n---\nshadow');
+    assert.throws(() => check(root));
+    rmSync(join(root, path));
+  }
 });
 test('root and nested scopes reject missing, circular and duplicate instructions', (t) => {
   const { root, put } = fixture(t);
@@ -156,7 +187,17 @@ test('composite audits once per root and resolves once, dry-run and registry fai
     assert.equal(manager, cwd.endsWith('docs') ? 'npm' : 'pnpm');
     assert.deepEqual(args, ['audit', '--json']);
     const total = writes ? 0 : 1;
-    return { status: total, stdout: JSON.stringify({ metadata: { vulnerabilities: { total } } }) };
+    return {
+      status: total,
+      stdout: JSON.stringify({
+        metadata: {
+          vulnerabilities:
+            manager === 'pnpm'
+              ? { info: 0, low: 0, moderate: 0, high: total, critical: 0 }
+              : { total },
+        },
+      }),
+    };
   };
   const execute = () => {
     writes++;
@@ -185,6 +226,29 @@ test('composite audits once per root and resolves once, dry-run and registry fai
     }),
   );
   assert.equal(writes, 2);
+});
+test('native pnpm counts and npm totals reject invalid reports', () => {
+  const counts = { info: 0, low: 1, moderate: 2, high: 0, critical: 1 };
+  const readAudit = (manager, vulnerabilities, status = 1) =>
+    audit('.', manager, () => ({
+      status,
+      stdout: JSON.stringify({ metadata: { vulnerabilities } }),
+    }));
+  assert.equal(readAudit('pnpm', counts).total, 4);
+  assert.equal(readAudit('npm', { ...counts, total: 4 }).total, 4);
+  assert.throws(() => readAudit('npm', counts));
+  for (const bad of [
+    {},
+    { total: 1 },
+    { high: 1 },
+    { ...counts, high: -1 },
+    { ...counts, low: '2' },
+    { ...counts, total: 9 },
+    { ...counts, critical: 0.5 },
+    { ...counts, unknown: 1 },
+  ])
+    assert.throws(() => readAudit('pnpm', bad));
+  assert.throws(() => readAudit('pnpm', counts, 127));
 });
 test('effective workspace policy and only scoped exception', () => {
   const policy = parse(read('pnpm-workspace.yaml'));
@@ -237,15 +301,16 @@ const round = {
   main: 'm',
   head: 'h',
   frozen: 'd',
+  tree: 'reviewed-tree',
   accepted: 'merged',
   target: 'npm',
 };
 const checks = { verify: 'success', package: 'success', audit: 'success' };
 const evidence = {
   ...round,
-  approved: true,
-  pr: checks,
-  push: checks,
+  review: { ...round, approved: true },
+  pr: { ...round, checks },
+  push: { ...round, checks },
   engine: 'absent',
   initializer: 'absent',
   'plugin-zip': 'absent',
@@ -270,10 +335,10 @@ test('feature, sync, stale or skipped gates, unknown state and conflicting desti
       ),
     );
   for (const patch of [
-    { pr: { ...checks, verify: 'skipped' } },
+    { pr: { ...evidence.pr, checks: { ...checks, verify: 'skipped' } } },
     { push: {} },
     { initializer: 'unknown' },
-    { approved: false },
+    { review: { ...evidence.review, approved: false } },
   ])
     await assert.rejects(
       send(
@@ -283,6 +348,23 @@ test('feature, sync, stale or skipped gates, unknown state and conflicting desti
       ),
     );
   assert.deepEqual(writes, []);
+});
+test('updated round metadata cannot revalidate stale review or check evidence', async () => {
+  for (const changes of [
+    { head: 'bot' },
+    { main: 'new-base' },
+    { accepted: 'new-merge' },
+    { tree: 'other-tree' },
+  ]) {
+    const changed = { ...round, ...changes };
+    await assert.rejects(
+      rehearsal()(
+        changed,
+        () => ({ ...evidence, ...changes, engine: 'verified', initializer: 'verified' }),
+        () => {},
+      ),
+    );
+  }
 });
 test('coalesce, preserve frozen delivery, resume only initializer and isolate plugin', async () => {
   const send = rehearsal(),
@@ -301,7 +383,14 @@ test('coalesce, preserve frozen delivery, resume only initializer and isolate pl
   await run();
   await run();
   assert.deepEqual(writes, ['engine', 'initializer', 'initializer']);
-  state = { ...evidence, target: 'plugin', head: 'bot' };
+  const bot = { ...round, target: 'plugin', head: 'bot' };
+  state = {
+    ...evidence,
+    ...bot,
+    review: { ...bot, approved: true },
+    pr: { ...bot, checks },
+    push: { ...bot, checks },
+  };
   await send({ ...round, target: 'plugin', head: 'bot' }, () => state, write);
   assert.deepEqual(writes.slice(3), ['plugin-zip']);
 });
@@ -317,38 +406,125 @@ test('public docs and archive boundaries allow the product skill only', () => {
 test('actual npm publish step refuses registry errors and skips verified engine', (t) => {
   const { root, put } = fixture(t);
   const step = parse(read('.github/workflows/npm-release.yml')).jobs.publish.steps.at(-1).run;
-  put('release-pack/takazudo-zudo-diagram-gen-1.2.0.tgz', 'verified');
+  const engine = 'takazudo-zudo-diagram-gen',
+    initializer = 'create-zudo-diagram-gen';
+  put('release-pack/fixture', '');
+  for (const name of [engine, initializer]) {
+    put(
+      'package/package.json',
+      JSON.stringify({
+        name: name === engine ? '@takazudo/zudo-diagram-gen' : name,
+        version: '1.2.0',
+      }),
+    );
+    assert.equal(
+      spawnSync('tar', ['-czf', 'release-pack/' + name + '-1.2.0.tgz', 'package/package.json'], {
+        cwd: root,
+      }).status,
+      0,
+    );
+  }
   const run = (mode) =>
     spawnSync(
       'bash',
       [
         '-c',
         `
- npm(){
- case "$1" in
- publish) echo "sent $2" ;;
- view)
- if [[ "$MODE" == offline ]]; then return 1; fi
- case "$3" in
- versions) if [[ "$2" == @takazudo/* ]]; then echo '["1.2.0"]'; else echo '["1.0.0"]'; fi ;;
- dist.integrity) echo "sha512-$(printf '%s' "$MODE" | openssl dgst -sha512 -binary | openssl base64 -A)" ;;
- version) echo "$VERSION" ;;
- esac ;;
- esac
- }
- ${step}`,
+  npm(){
+   case "$1" in
+   publish) echo "sent $2" ;;
+   view)
+   if [[ "$MODE" == offline ]]; then return 1; fi
+   if [[ "$MODE" == malformed ]]; then echo '[]'; return; fi
+   if [[ "$3" == versions ]]; then
+     if [[ "$2" == @takazudo/* && "$MODE" == resume* ]]; then echo '["1.2.0"]'; else echo '["1.0.0"]'; fi
+     return
+   fi
+   if [[ "$2" == @takazudo/* ]]; then
+     echo read >> "$MODE.reads"
+     if [[ "$MODE" == unknown || ( "$MODE" == changed && $(wc -l < "$MODE.reads") -gt 1 ) ]]; then return 1; fi
+     file="$engine_file"
+     name="$engine"
+   else
+     file="$initializer_file"
+     name="$initializer"
+   fi
+   digest="sha512-$(openssl dgst -sha512 -binary "$file" | openssl base64 -A)"
+   version="$VERSION"
+   case "$MODE" in
+    resume-wrong|fresh-wrong) digest=wrong ;;
+    wrong-name) name=wrong ;;
+    wrong-version) version=9.9.9 ;;
+    initializer-wrong) if [[ "$name" == "$initializer" ]]; then digest=wrong; fi ;;
+   esac
+   jq -n --arg name "$name" --arg version "$version" --arg digest "$digest" '{name:$name,version:$version,dist:{integrity:$digest}}'
+   ;;
+   *) return 1 ;;
+   esac
+  }
+  ${step}`,
       ],
       { cwd: root, encoding: 'utf8', env: { ...process.env, MODE: mode, VERSION: '1.2.0' } },
     );
-  for (const mode of ['offline', 'mismatch']) {
+  for (const [mode, expected, success = false] of [
+    ['offline', []],
+    ['malformed', []],
+    ['resume-wrong', []],
+    ['fresh-wrong', [engine]],
+    ['unknown', [engine]],
+    ['changed', [engine]],
+    ['wrong-name', [engine]],
+    ['wrong-version', [engine]],
+    ['initializer-wrong', [engine, initializer]],
+    ['resume', [initializer], true],
+    ['fresh', [engine, initializer], true],
+  ]) {
     const result = run(mode);
-    assert.notEqual(result.status, 0);
-    assert.doesNotMatch(result.stdout, /sent/);
+    assert.equal(result.status === 0, success, mode + result.stderr);
+    assert.deepEqual(
+      result.stdout.split('\n').filter((x) => x.startsWith('sent')),
+      expected.map((name) => 'sent ./release-pack/' + name + '-1.2.0.tgz'),
+      mode,
+    );
   }
-  const result = run('verified');
-  assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(
-    result.stdout.split('\n').filter((x) => x.startsWith('sent')),
-    ['sent ./release-pack/create-zudo-diagram-gen-1.2.0.tgz'],
+});
+test('each review and check record independently binds the reviewed tree and commits', async () => {
+  for (const field of ['review', 'pr', 'push']) {
+    for (const key of [
+      'head',
+      'main',
+      'tree',
+      'target',
+      'frozen',
+      ...(field === 'push' ? ['accepted'] : []),
+    ]) {
+      const state = {
+        ...evidence,
+        engine: 'verified',
+        initializer: 'verified',
+        [field]: { ...evidence[field], [key]: 'stale' },
+      };
+      await assert.rejects(
+        rehearsal()(
+          round,
+          () => state,
+          () => {},
+        ),
+        /evidence/,
+      );
+    }
+  }
+});
+test('a lost engine verification stops the initializer', async () => {
+  let reads = 0;
+  const writes = [];
+  await assert.rejects(
+    rehearsal()(
+      round,
+      () => ({ ...evidence, engine: ++reads === 3 ? 'unknown' : 'verified' }),
+      (name) => writes.push(name),
+    ),
+    /Engine/,
   );
+  assert.deepEqual(writes, []);
 });
