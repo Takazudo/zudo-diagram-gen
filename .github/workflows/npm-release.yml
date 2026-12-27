@@ -116,34 +116,57 @@ jobs:
           engine_file="./release-pack/takazudo-zudo-diagram-gen-$VERSION.tgz"
           initializer_file="./release-pack/create-zudo-diagram-gen-$VERSION.tgz"
 
+          digest() {
+            openssl dgst -sha512 -binary "$1" | openssl base64 -A
+          }
+          engine_digest="$(digest "$engine_file")"
+          initializer_digest="$(digest "$initializer_file")"
+
           verify_registry() {
-            local expected record
-            expected="sha512-$(openssl dgst -sha512 -binary "$2" | openssl base64 -A)"
+            local record
             record="$(npm view "$1@$VERSION" --json)"
-            jq -e --arg name "$1" --arg version "$VERSION" --arg digest "$expected" \
+            jq -e --arg name "$1" --arg version "$VERSION" --arg digest "sha512-$2" \
               '.name == $name and .version == $version and .dist.integrity == $digest' <<< "$record" >/dev/null
           }
 
-          deliver() {
-            local versions present
+          # Return through "present" so failed queries abort the calling shell.
+          inspect() {
+            local versions
+            [[ "$(digest "$2")" == "$3" ]]
             tar -xOzf "$2" package/package.json | jq -e --arg name "$1" --arg version "$VERSION" \
               '.name == $name and .version == $version' >/dev/null
             versions="$(npm view "$1" versions --json)"
             jq -e 'type == "array" and length > 0 and all(.[]; type == "string")' <<< "$versions" >/dev/null
             present="$(jq --arg version "$VERSION" 'index($version) != null' <<< "$versions")"
             [[ "$present" == true || "$present" == false ]]
-            if [[ "$present" == false ]]; then
-              if [[ "$1" == "$initializer" ]]; then
-                verify_registry "$engine" "$engine_file"
-              fi
-              npm publish "$2" --access public
+            if [[ "$present" == true ]]; then
+              verify_registry "$1" "$3"
             fi
-            # A failed read after a write requires reconciliation. Never repeat the upload here.
-            verify_registry "$1" "$2"
           }
 
-          deliver "$engine" "$engine_file"
-          deliver "$initializer" "$initializer_file"
+          # Validate the whole pair before any upload, including already shipped bytes.
+          inspect "$engine" "$engine_file" "$engine_digest"
+          engine_present="$present"
+          inspect "$initializer" "$initializer_file" "$initializer_digest"
+          initializer_present="$present"
+
+          if [[ "$engine_present" == false ]]; then
+            inspect "$engine" "$engine_file" "$engine_digest"
+            [[ "$present" == false ]]
+            inspect "$initializer" "$initializer_file" "$initializer_digest"
+            [[ "$present" == "$initializer_present" ]]
+            npm publish "$engine_file" --access public
+            verify_registry "$engine" "$engine_digest"
+          fi
+
+          # A failed read after a write requires reconciliation. Never repeat the upload here.
+          inspect "$initializer" "$initializer_file" "$initializer_digest"
+          [[ "$present" == "$initializer_present" ]]
+          if [[ "$present" == false ]]; then
+            verify_registry "$engine" "$engine_digest"
+            npm publish "$initializer_file" --access public
+            verify_registry "$initializer" "$initializer_digest"
+          fi
 
   smoke:
     name: Install from npm

@@ -48,7 +48,7 @@ gh workflow run npm-release.yml --repo Takazudo/zudo-diagram-gen --ref main -f r
 gh workflow run npm-release.yml --repo Takazudo/zudo-diagram-gen --ref main -f release_sha="$release_sha" -f version=X.Y.Z -f dry_run=false
 ```
 
-Set release_sha to the verified accepted merge commit. Verify a successful dry run and exact tarball hashes before the real run. Check both packages’ registry integrity, trusted publishing attestations and source SHA after publication and before any retry. Check each exact package name, version and SHA-512 integrity against the packed artifact after upload or skip. Recheck the engine immediately before uploading the initializer. Stop if unknown or different. Reconcile any uncertain write with registry evidence before another attempt.
+Set release_sha to the verified accepted merge commit. Verify a successful dry run and exact tarball hashes before the real run. Check both packages’ registry integrity, trusted publishing attestations and source SHA after publication and before any retry. Before the first write, verify both local package identities and hashes, resolve both registry states and compare any existing name, version and SHA-512 integrity against the packed artifacts. Recheck the pair immediately before the engine upload. Verify each delivery after upload or skip. Recheck the engine immediately before uploading the initializer. Stop if unknown or different. Reconcile any uncertain write with registry evidence before another attempt.
 
 Where only the REST API works, POST the same values to
 `repos/Takazudo/zudo-diagram-gen/actions/workflows/npm-release.yml/dispatches`.

@@ -403,7 +403,7 @@ test('public docs and archive boundaries allow the product skill only', () => {
   assert.throws(() => publicContent('package/.claude/skills/l-release/SKILL.md', ''));
   assert.throws(() => publicContent('zudo-diagram-gen/AGENTS.md', ''));
 });
-test('actual npm publish step refuses registry errors and skips verified engine', (t) => {
+test('actual npm publish step refuses registry errors and skips verified engine', async (t) => {
   const { root, put } = fixture(t);
   const step = parse(read('.github/workflows/npm-release.yml')).jobs.publish.steps.at(-1).run;
   const engine = 'takazudo-zudo-diagram-gen',
@@ -437,6 +437,15 @@ test('actual npm publish step refuses registry errors and skips verified engine'
    if [[ "$MODE" == offline ]]; then return 1; fi
    if [[ "$MODE" == malformed ]]; then echo '[]'; return; fi
    if [[ "$3" == versions ]]; then
+     if [[ "$2" == "$initializer" ]]; then
+       echo read >> "$MODE.initializer"
+       count=$(wc -l < "$MODE.initializer")
+       if [[ "$MODE" == init-local-change && "$count" == 1 ]]; then printf 'modified' >> "$initializer_file"; fi
+       case "$MODE:$count" in
+         init-unknown:*|init-lost:2|init-late:3) return 1 ;;
+         init-mismatch:*|init-drift:2|init-identity:*|init-unreadable:*) echo '["1.2.0"]'; return ;;
+       esac
+     fi
      if [[ "$2" == @takazudo/* && "$MODE" == resume* ]]; then echo '["1.2.0"]'; else echo '["1.0.0"]'; fi
      return
    fi
@@ -446,6 +455,7 @@ test('actual npm publish step refuses registry errors and skips verified engine'
      file="$engine_file"
      name="$engine"
    else
+     if [[ "$MODE" == init-unreadable ]]; then return 1; fi
      file="$initializer_file"
      name="$initializer"
    fi
@@ -455,7 +465,8 @@ test('actual npm publish step refuses registry errors and skips verified engine'
     resume-wrong|fresh-wrong) digest=wrong ;;
     wrong-name) name=wrong ;;
     wrong-version) version=9.9.9 ;;
-    initializer-wrong) if [[ "$name" == "$initializer" ]]; then digest=wrong; fi ;;
+    init-identity) if [[ "$name" == "$initializer" ]]; then name=wrong; fi ;;
+    init-drift|init-mismatch|initializer-wrong) if [[ "$name" == "$initializer" ]]; then digest=wrong; fi ;;
    esac
    jq -n --arg name "$name" --arg version "$version" --arg digest "$digest" '{name:$name,version:$version,dist:{integrity:$digest}}'
    ;;
@@ -467,6 +478,13 @@ test('actual npm publish step refuses registry errors and skips verified engine'
       { cwd: root, encoding: 'utf8', env: { ...process.env, MODE: mode, VERSION: '1.2.0' } },
     );
   for (const [mode, expected, success = false] of [
+    ['init-unknown', []],
+    ['init-unreadable', []],
+    ['init-identity', []],
+    ['init-mismatch', []],
+    ['init-lost', []],
+    ['init-drift', []],
+    ['init-late', [engine]],
     ['offline', []],
     ['malformed', []],
     ['resume-wrong', []],
@@ -478,14 +496,17 @@ test('actual npm publish step refuses registry errors and skips verified engine'
     ['initializer-wrong', [engine, initializer]],
     ['resume', [initializer], true],
     ['fresh', [engine, initializer], true],
+    ['init-local-change', []],
   ]) {
-    const result = run(mode);
-    assert.equal(result.status === 0, success, mode + result.stderr);
-    assert.deepEqual(
-      result.stdout.split('\n').filter((x) => x.startsWith('sent')),
-      expected.map((name) => 'sent ./release-pack/' + name + '-1.2.0.tgz'),
-      mode,
-    );
+    await t.test(mode, () => {
+      const result = run(mode);
+      assert.equal(result.status === 0, success, mode + result.stderr);
+      assert.deepEqual(
+        result.stdout.split('\n').filter((x) => x.startsWith('sent')),
+        expected.map((name) => 'sent ./release-pack/' + name + '-1.2.0.tgz'),
+        mode,
+      );
+    });
   }
 });
 test('each review and check record independently binds the reviewed tree and commits', async () => {
@@ -524,7 +545,27 @@ test('a lost engine verification stops the initializer', async () => {
       () => ({ ...evidence, engine: ++reads === 3 ? 'unknown' : 'verified' }),
       (name) => writes.push(name),
     ),
-    /Engine/,
+    /Unknown delivery/,
   );
   assert.deepEqual(writes, []);
 });
+
+for (const bad of ['unknown', 'mismatched']) {
+  for (const at of [1, 2]) {
+    test(
+      'rehearsal blocks ' + bad + ' initializer at read ' + at + ' before engine write',
+      async () => {
+        const writes = [];
+        let reads = 0;
+        await assert.rejects(
+          rehearsal()(
+            round,
+            () => ({ ...evidence, initializer: ++reads === at ? bad : 'absent' }),
+            (name) => writes.push(name),
+          ),
+        );
+        assert.deepEqual(writes, []);
+      },
+    );
+  }
+}

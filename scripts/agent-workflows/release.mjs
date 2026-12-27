@@ -41,23 +41,26 @@ export function rehearsal() {
     }
     const promise = Promise.resolve()
       .then(async () => {
-        const state = await read();
-        gate(round, state);
         const items = products.get(key);
-        if (items.some((name) => !['absent', 'verified'].includes(state[name])))
-          throw Error('Unknown delivery');
+        // Each verified status represents an exact identity and integrity match.
+        const snapshot = async () => {
+          const state = await read();
+          gate(round, state);
+          if (items.some((name) => !['absent', 'verified'].includes(state[name])))
+            throw Error('Unknown delivery');
+          return Object.fromEntries(items.map((name) => [name, state[name]]));
+        };
+        const expected = await snapshot();
         for (const name of items) {
-          const fresh = await read();
-          gate(round, fresh);
-          if (name === 'initializer' && fresh.engine !== 'verified')
-            throw Error('Engine verification lost');
-          if (fresh[name] === 'verified') continue;
-          if (fresh[name] !== 'absent' || state[name] === 'verified')
+          const fresh = await snapshot();
+          if (items.some((item) => fresh[item] !== expected[item]))
             throw Error('Delivery conflict');
+          if (fresh[name] === 'verified') continue;
           await write(name, round.accepted);
-          const after = await read();
-          gate(round, after);
-          if (after[name] !== 'verified') throw Error('Unverified delivery');
+          expected[name] = 'verified';
+          const after = await snapshot();
+          if (items.some((item) => after[item] !== expected[item]))
+            throw Error('Unverified delivery');
         }
       })
       .finally(() => active.delete(key));
