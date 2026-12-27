@@ -67,3 +67,23 @@ The native `scopeRoot: "configured"` sidebar setting caps each section without r
 The filesystem is the navigation. Do not add a parallel editorial section map, flat sidebar lists, or custom breadcrumb/pager ownership to disguise a different directory tree. Use native header categories and related-category dropdowns. Plan any future file moves explicitly and preserve existing links.
 
 Tree category indexes contain a short introduction and `CategoryNav`. Put substantive content in sibling pages, set `sidebar_position`, and use relative `.mdx` links in prose. The examples grid and embedded workbench are existing content exceptions; their local styles must not replace or restyle framework chrome. Edit generated examples through `scripts/build-showcase.mjs`, not ignored output files.
+
+## Candidate authoring and engine scope
+
+The engine implements session/project review, complete local tone contexts, placement/capture, immutable styles, saved refinement, exact export and explicit create/inspect/resume. Its archive includes the core diagram-gen skill and references. Read it explicitly or verify project-local discovery; no personal skill is installed automatically. The personal `/my-diagram-gen` wrapper remains future work. CLI commands do not generate SVGs or call a model.
+
+When authoring candidates, keep the brief and intended display size visible. Make each candidate's real SVG the source of truth. Once the user chooses a direction, start subsequent work from that saved file, preserve the accepted characteristics, and create a new candidate for each reviewed refinement.
+
+## Maintenance
+
+Use Node 26.15.1 and pnpm 10.30.3 (`mise.toml`). Install with `pnpm install --frozen-lockfile --strict-peer-dependencies`. Keep the 1440 minute age floor with only `@takazudo/*` exempt. Run `pnpm b4push`, the workflow checks below and the applicable browser and packed consumer gates in CI. Follow the host resource guard when present.
+
+After branch cutover, target features, fixes, dependency work and main sync PRs at develop. Until it exists use main for this migration. Only reviewed release rounds go to main thereafter. Main push CI can trigger production documentation deployment. No release, settings change or protection bypass is implicit. Session owner restrictions always apply.
+
+Load `.agents/skills/<name>/SKILL.md` directly in Codex or Grok Build Agents Window, or read the same path explicitly if discovery is unavailable. Claude and Grok adapters forward to that file. Read these rules once across clients.
+
+- `l-release plugin` and `l-release npm` require separate explicit authorization. See [RELEASE.md](RELEASE.md).
+- `l-release-audit` is read-only. Use `l-release-recover` for interrupted deliveries.
+- `l-zudo-bump` plans first-party changes. `l-deps-bump` includes that plan once with native advisory reports. Apply only after review.
+
+Edit canonical files only. Run `node scripts/agent-workflows/check.mjs --write` to regenerate adapters, then `node scripts/agent-workflows/check.mjs` and `node --test scripts/agent-workflows/contract.test.mjs`.

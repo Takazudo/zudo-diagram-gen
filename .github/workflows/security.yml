@@ -3,7 +3,7 @@ name: Security audit
 on:
   pull_request:
   push:
-    branches: [main, 'base/**']
+    branches: [main, develop, 'base/**']
   schedule:
     - cron: '17 4 * * 1'
   workflow_dispatch:
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: security-${{ github.head_ref || github.ref }}
+  group: security-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
