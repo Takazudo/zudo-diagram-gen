@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Manager/CI: heavy-guard + playwright-guard. Mutations affect ONLY a disposable copy.
+// Manager/CI: run one check at a time. Mutations affect ONLY a disposable copy.
 // Usage: <installed-project-root> <new-output> [--port=4798]
 import assert from 'node:assert/strict';
 import { isDeepStrictEqual } from 'node:util';

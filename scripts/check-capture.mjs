@@ -1,4 +1,4 @@
-/** Run under the shared heavy/playwright guards. Explicit browser only; no fallback. */
+/** Run one capture check at a time. Explicit browser only; no fallback. */
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, rm, readdir, symlink } from 'node:fs/promises';
 import path from 'node:path';

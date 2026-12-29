@@ -57,7 +57,7 @@ Readiness waits for declared local font availability, `document.fonts.ready` and
 
 Provenance records session/candidate identity, legacy fingerprint, exact SVG byte hash, optional explicit style hash, placement/reference-image hashes, theme, crop, frame/slot, DPR, physical dimensions, viewport, actual browser/OS/declared-font environment, PNG byte hash, timestamp and `inspected:false`. Changed relevant inputs invalidate applicable evidence; `captureHash` excludes the timestamp. Neither font readiness nor a successful screenshot is user approval. Use controlled environments for pixel baselines and visual judgment for artwork quality.
 
-Validation reproduction (under the repository's heavy/browser guards):
+For validation in an isolated container, the manager runs these checks one at a time under the host resource policy.
 
 ```bash
 CAPTURE_BROWSER_EXECUTABLE=/usr/bin/chromium \
