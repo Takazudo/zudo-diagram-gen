@@ -5,7 +5,7 @@ import { canonicalHash } from '../src/tone-context.mjs';
 import { createPageSource } from '../src/render.mjs';
 import { loadSession } from '../src/model.mjs';
 import { adoptGeneratedRoutes } from '../src/runner.mjs';
-import { mkdtemp, readFile, writeFile, mkdir, rm, symlink, stat } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile, mkdir, rm, rename, symlink, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { promisify } from 'node:util';
@@ -230,20 +230,28 @@ test('real polling recovers partial metadata, invalid→valid edits, remove and 
     }
     throw new Error('Watcher did not converge');
   };
-  await writeFile(join(root, 'project.json'), '{');
+  // Publish one intended state per edit, including the deliberately invalid JSON.
+  // A scan between truncate and write can otherwise hash an empty file while
+  // prepareProject reads the completed edit, putting the next scan one edit behind.
+  const replace = async (path, value) => {
+    const staged = path + '.tmp';
+    await writeFile(staged, value);
+    await rename(staged, path);
+  };
+  await replace(join(root, 'project.json'), '{');
   await until(() => state.project?.ok === false);
   assert.match(await readFile(join(root, 'pages/sessions/s0/index.tsx'), 'utf8'), /STALE/);
-  await writeFile(join(root, 'project.json'), original);
+  await replace(join(root, 'project.json'), original);
   await until(() => state.project?.ok);
-  await writeFile(join(root, 'sessions/s0/session.json'), '{');
+  await replace(join(root, 'sessions/s0/session.json'), '{');
   await until(() => state.project.sessions[0].status === 'stale');
-  await writeFile(join(root, 'sessions/s0/session.json'), session);
+  await replace(join(root, 'sessions/s0/session.json'), session);
   await until(() => state.project.sessions[0].status === 'valid');
-  await patch(root, (p) => {
-    p.sessions.pop();
-  });
+  const removed = JSON.parse(original);
+  removed.sessions.pop();
+  await replace(join(root, 'project.json'), JSON.stringify(removed));
   await until(() => state.project.sessions.length === 1);
-  await writeFile(join(root, 'project.json'), original);
+  await replace(join(root, 'project.json'), original);
   await until(() => state.project.sessions.length === 2);
   // State is published just before the asynchronous callback increments updates.
   // Allow the final pending callback to finish, then check a second quiet window.
