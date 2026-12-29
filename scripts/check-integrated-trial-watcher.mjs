@@ -2,6 +2,7 @@
 // Manager/CI: heavy-guard + playwright-guard. Mutations affect ONLY a disposable copy.
 // Usage: <installed-project-root> <new-output> [--port=4798]
 import assert from 'node:assert/strict';
+import { isDeepStrictEqual } from 'node:util';
 import { cp, mkdir, readFile, writeFile, rm, rename } from 'node:fs/promises';
 import { resolve, join, dirname } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -137,6 +138,11 @@ try {
   );
   const projectFile = join(copy, 'project.json');
   await converge('baseline', valid, true);
+  // Both sides of a valid-to-valid edit pass valid(). Wait for the original
+  // hosted value before the next write can interrupt its pending live reload.
+  const baseline = await current();
+  const restored = (select) => (data) =>
+    valid(data) && isDeepStrictEqual(select(data), select(baseline));
   for (const [label, filename] of [
     ['session', sessionFile],
     ['round', roundFile],
@@ -157,7 +163,11 @@ try {
     true,
   );
   await writeFile(briefFile, originalBrief);
-  await converge('brief-recovered', valid, true);
+  await converge(
+    'brief-recovered',
+    restored((data) => session(data).data.brief),
+    true,
+  );
   const edited = { ...candidateMetadata, title: `${candidateMetadata.title} P11 edited` };
   await writeFile(candidateFile, JSON.stringify(edited));
   await converge(
@@ -275,7 +285,11 @@ try {
     true,
   );
   await writeFile(roundFile, roundOriginal);
-  await converge('round-edit-recovered', valid, true);
+  await converge(
+    'round-edit-recovered',
+    restored((data) => session(data).data.rounds),
+    true,
+  );
   const selection = {
     schemaVersion: 1,
     kind: 'explicit-selection',
@@ -314,7 +328,11 @@ try {
   await writeFile(styleFile, styleOriginal);
   await converge('style-file-recovered', valid, true);
   await writeFile(projectFile, manifestOriginal);
-  await converge('style-original-restored', valid, true);
+  await converge(
+    'style-original-restored',
+    restored((data) => data.project.style),
+    true,
+  );
   // Registered local placement images, when present, are watched as actual files.
   const placementOriginal = await readFile(placementFile, 'utf8');
   const placement = JSON.parse(placementOriginal);
@@ -350,7 +368,11 @@ try {
   }
   await writeFile(placementFile, placementOriginal);
   await rm(imageProbe);
-  await converge('placement-image-removed', valid, true);
+  await converge(
+    'placement-image-removed',
+    restored((data) => session(data).data.placementImages),
+    true,
+  );
   const removed = structuredClone(manifest);
   removed.sessions = removed.sessions.filter((s) => s.id !== first.id);
   delete removed.style;
@@ -363,7 +385,11 @@ try {
     true,
   );
   await writeFile(projectFile, manifestOriginal);
-  await converge('registration-readded', valid, true);
+  await converge(
+    'registration-readded',
+    restored((data) => data.sessions.map((entry) => entry.id)),
+    true,
+  );
   assert.deepEqual(record.pageErrors, []);
   // Diagnostics from deliberately broken resources remain recorded; unrelated browser errors fail.
   assert.deepEqual(record.failedResponses, []);
