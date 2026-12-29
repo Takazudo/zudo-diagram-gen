@@ -29,11 +29,10 @@ The project HTML tests use the same loader and package renderer as production. T
 
 ## Serialized packed and browser gates
 
-Pack the engine through the normal repository pack command, then supply absolute paths and a new external directory. The manager runs heavy operations under the shared guard:
+Pack the engine through the normal repository pack command, then supply absolute paths and a new external directory. In a dedicated container the manager runs the following steps in sequence. No machine-wide queue is needed. Respect shared-host admission rules and stop on a refusal, timeout or failure. Keep each run’s ports and evidence directories separate.
 
 ```bash
 ENGINE_TGZ=/absolute/engine.tgz PROJECT_REVIEW_OUT=/tmp/new-packed-review \
-  bash "$HOME/.codex/scripts/heavy-guard.sh" -- \
   bash scripts/check-project-review-packed.sh
 ```
 
@@ -42,9 +41,7 @@ The script installs the packed engine in an external loader, creates the determi
 Start **one** preview process for `/tmp/new-packed-review/project` using its installed CLI, then run the following with the actual URL. The manager owns the process lifecycle and serializes browser launches:
 
 ```bash
-bash "$HOME/.codex/scripts/heavy-guard.sh" -- \
-  bash "$HOME/.claude/scripts/playwright-guard.sh" --wait 300 -- \
-  node scripts/check-project-review-browser.mjs \
+node scripts/check-project-review-browser.mjs \
   http://127.0.0.1:4797 /tmp/review-browser-evidence
 ```
 
@@ -58,14 +55,12 @@ Stop preview and temporarily move the source project away while retaining the in
 
 ```bash
 mv /tmp/new-packed-review/project /tmp/new-packed-review/project-away
-bash "$HOME/.codex/scripts/heavy-guard.sh" -- \
-  bash "$HOME/.claude/scripts/playwright-guard.sh" --wait 300 -- \
-  node scripts/check-project-review-browser.mjs \
+node scripts/check-project-review-browser.mjs \
   /tmp/new-packed-review/detached/combined.html /tmp/review-offline-evidence --offline
 mv /tmp/new-packed-review/project-away /tmp/new-packed-review/project
 ```
 
-Run the companion `scripts/check-single-offline-browser.mjs` under the same guards with `detached/single.html` and a separate evidence directory. It checks ordinary inspect/theme/review transfer and SVG download with HTTP blocked, retaining its screenshot and error log with the combined evidence. When local policy blocks `file:` navigation, execute this gate in the browser CI environment and report it as pending until actual evidence exists. A static HTML assertion is not an offline browser pass.
+Run the companion `scripts/check-single-offline-browser.mjs` separately with `detached/single.html` and a separate evidence directory. It checks ordinary inspect/theme/review transfer and SVG download with HTTP blocked, retaining its screenshot and error log with the combined evidence. When local policy blocks `file:` navigation, execute this gate in the browser CI environment and report it as pending until actual evidence exists. A static HTML assertion is not an offline browser pass.
 
 The feature worker does not run a held-open server, heavy build or browser. The manager owns these gates and must attach their logs and screenshots before claiming full acceptance. No publication, deployment, personal installation or remote mutation is part of these scripts.
 

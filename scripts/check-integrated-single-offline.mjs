@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Manager/CI only: heavy-guard + playwright-guard. No model generation or policy bypass.
+// Manager/CI only: run one check at a time. No model generation or policy bypass.
 // Usage: <installed-project-root> <detached-single.html> <new-output> <sessionId> <candidateId>
 import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';

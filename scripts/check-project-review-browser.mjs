@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Manager/CI only: managed sessions require heavy-guard and playwright-guard.
+// Manager/CI only: run one browser check at a time.
 // Usage: <http-preview-url|detached.html> <evidence-directory> [--offline]
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';

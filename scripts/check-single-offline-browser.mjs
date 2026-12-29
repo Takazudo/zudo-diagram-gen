@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Manager/CI only; heavy-guard and playwright-guard required.
+// Manager/CI only; run one browser check at a time.
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { resolve, join } from 'node:path';

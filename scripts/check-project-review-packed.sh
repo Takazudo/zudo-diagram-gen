@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run under heavy-guard. Engine package must already be packed from reviewed sources.
+# Manager runs this step alone under the host resource policy. Engine package must already be packed from reviewed sources.
 set -euo pipefail
 : "${ENGINE_TGZ:?Absolute engine archive required}"
 : "${PROJECT_REVIEW_OUT:?New absolute external validation directory required}"

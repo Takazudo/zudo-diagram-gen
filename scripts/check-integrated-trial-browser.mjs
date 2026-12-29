@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Manager/CI: run under heavy-guard and playwright-guard. No model generation.
+// Manager/CI: run one check at a time. No model generation.
 // Usage: <installed-project-root> <preview-url|detached.html> <new-output> [--offline] [--purpose=test]
 import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';

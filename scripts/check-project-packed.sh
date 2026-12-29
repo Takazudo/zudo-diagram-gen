@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Manager runs under heavy-guard; tarballs and destination are explicit.
+# Manager runs this step alone under the host resource policy; tarballs and destination are explicit.
 set -euo pipefail
 : "${ENGINE_TGZ:?Absolute packed engine archive required}"
 : "${INITIALIZER_TGZ:?Absolute packed initializer archive required}"

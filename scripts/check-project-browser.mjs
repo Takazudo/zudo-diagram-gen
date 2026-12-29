@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Run this under heavy-guard + playwright-guard with an installed packed host.
+// Run this alone with an installed packed host.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';

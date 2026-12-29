@@ -1,4 +1,4 @@
-/** Fresh installed-consumer acceptance. Run only under the shared browser/heavy guards. */
+/** Fresh installed-consumer acceptance. Run alone under the host resource policy. */
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
