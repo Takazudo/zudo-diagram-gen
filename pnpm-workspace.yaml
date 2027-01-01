@@ -11,6 +11,9 @@ overrides:
   semver: 7.8.6
   glob: 14.0.9
 
+trustPolicyExclude:
+  - '@takazudo/*'
+
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - '@takazudo/*'
