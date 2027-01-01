@@ -31,7 +31,7 @@
   },
   "dependencies": {
     "@takazudo/zfb": "10.2.0",
-    "@takazudo/zfb-md-wasm": "10.2.0",
+    "@takazudo/zfb-md-wasm": "10.2.1",
     "@takazudo/zfb-runtime": "10.2.0",
     "@takazudo/zudo-diagram-gen": "workspace:*",
     "@takazudo/zudo-doc": "19.3.1",
